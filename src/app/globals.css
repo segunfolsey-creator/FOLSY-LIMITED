@@ -1,0 +1,307 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Prevent content shift when scrollbar appears/disappears */
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #FFFFFF;
+    color: #1A1A1A;
+    overflow-x: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  /* ── Dark mode base ── */
+  html.dark body {
+    background-color: #111111;
+    color: #F5F5F5;
+  }
+
+  html.dark ::selection {
+    background: rgba(212,175,55,0.3);
+    color: #fff;
+  }
+
+  /* Better tap highlight on mobile */
+  * { -webkit-tap-highlight-color: rgba(192,57,43,0.1); }
+
+  /* Minimum touch target — use touch-target class */
+  button, [role="button"] { cursor: pointer; }
+
+  ::selection { background: rgba(192,57,43,0.2); color: #1A1A1A; }
+
+  /* Custom scrollbar — desktop only */
+  @media (hover: hover) {
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #C0392B; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #922B21; }
+  }
+
+  /* Prevent iOS font size adjustment in landscape */
+  @media screen and (orientation: landscape) {
+    html { -webkit-text-size-adjust: none; }
+  }
+}
+
+@layer components {
+  .font-heading { font-family: 'Cormorant Garamond', Georgia, serif; }
+
+  /* Fashion diamond grid pattern overlay */
+  .fashion-pattern {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 0 L40 20 L20 40 L0 20 Z' fill='none' stroke='rgba(245,166,35,0.12)' stroke-width='1'/%3E%3C/svg%3E");
+  }
+
+  /* Glassmorphism */
+  .glass {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .glass-dark {
+    background: rgba(26,26,46,0.7);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  /* Reusable form input */
+  .input-field {
+    @apply w-full border border-[#fce8e6] rounded-xl px-4 py-3 text-sm outline-none focus:border-[#C0392B] focus:ring-2 focus:ring-[#fce8e6] transition-all bg-white;
+    /* Prevent iOS zoom on focus */
+    font-size: max(16px, 0.875rem);
+  }
+
+  /* Buttons */
+  .btn-primary {
+    @apply bg-[#C0392B] hover:bg-[#922B21] text-white font-bold px-6 py-3 rounded-full transition-all hover:-translate-y-0.5 hover:shadow-lg active:scale-95 text-sm;
+    min-height: 44px;
+  }
+  .btn-gold {
+    @apply bg-[#F5A623] hover:bg-[#d4890c] text-[#1A1A1A] font-bold px-6 py-3 rounded-full transition-all hover:-translate-y-0.5 hover:shadow-lg active:scale-95 text-sm;
+    min-height: 44px;
+  }
+  .btn-outline {
+    @apply border-2 border-[#C0392B] text-[#C0392B] hover:bg-[#C0392B] hover:text-white font-bold px-6 py-3 rounded-full transition-all text-sm active:scale-95;
+    min-height: 44px;
+  }
+
+  /* Touch-friendly tap target wrapper */
+  .touch-target {
+    min-width: 44px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Card hover effect */
+  .card-hover {
+    @apply transition-all duration-300 hover:-translate-y-1 hover:shadow-xl;
+  }
+
+  /* Gradient text */
+  .text-gradient {
+    background: linear-gradient(135deg, #C0392B, #F5A623);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Shimmer skeleton */
+  .skeleton {
+    background: linear-gradient(90deg, #fdf2f1 25%, #fce8e6 50%, #fdf2f1 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.8s ease-in-out infinite;
+  }
+
+  /* Hero background — shows full image on mobile, cover on desktop */
+  .hero-bg {
+    background-size: contain;
+    background-position: top center;
+    background-repeat: no-repeat;
+    background-color: #0a0014;
+  }
+
+  @media (min-width: 640px) {
+    .hero-bg {
+      background-size: cover;
+      background-position: center center;
+    }
+  }
+
+  /* ── Dark mode surface overrides ── */
+  html.dark .bg-\[#fdf9ff\]    { background-color: #111111 !important; }
+
+  /* ── Dark mode TEXT — high contrast, fully readable ── */
+  html.dark .text-\[#1a1a2e\]  { color: #F5F5F5 !important; }
+  html.dark .text-gray-400     { color: #a89ec0 !important; }
+  html.dark .text-gray-500     { color: #c4bade !important; }
+  html.dark .text-gray-600     { color: #d4cce8 !important; }
+  html.dark .text-gray-700     { color: #e0daf0 !important; }
+  html.dark .text-gray-800     { color: #ece8f8 !important; }
+  html.dark .text-gray-900     { color: #f0ecff !important; }
+  /* White text stays white in dark mode */
+  html.dark .text-white        { color: #ffffff !important; }
+  /* Crimson brand text gets lighter in dark mode */
+  html.dark .text-\[#6B0AC9\]  { color: #E74C3C !important; }
+  /* Gold stays gold */
+  html.dark .text-\[#D4AF37\]  { color: #f0d060 !important; }
+  html.dark .border-purple-50  { border-color: rgba(192,57,43,0.2) !important; }
+  html.dark .border-purple-100 { border-color: rgba(192,57,43,0.25) !important; }
+  html.dark .border-gray-100   { border-color: rgba(255,255,255,0.08) !important; }
+  html.dark .border-gray-200   { border-color: rgba(255,255,255,0.1) !important; }
+  html.dark .hover\:bg-purple-50:hover { background-color: rgba(192,57,43,0.15) !important; }
+  html.dark .bg-purple-50      { background-color: rgba(192,57,43,0.15) !important; }
+  html.dark .bg-\[#f3eaff\]    { background-color: rgba(192,57,43,0.2) !important; }
+
+  /* Dark cards — only div/section/nav/header/footer elements, never img wrappers */
+  html.dark div.bg-white,
+  html.dark section.bg-white,
+  html.dark nav.bg-white,
+  html.dark header.bg-white,
+  html.dark form.bg-white       { background-color: #1A1010 !important; }
+
+  /* Dark skeleton */
+  html.dark .skeleton {
+    background: linear-gradient(90deg, #1e1010 25%, #2a1515 50%, #1e1010 75%);
+    background-size: 200% 100%;
+  }
+}
+
+@layer utilities {
+  /* ── Animation utilities ── */
+  .animate-marquee          { animation: marquee 25s linear infinite; }
+  .animate-float            { animation: float 6s ease-in-out infinite; }
+  .animate-bounce-short     { animation: bounce-short 0.5s ease; }
+  .animate-slide-in-right   { animation: slide-in-right 0.35s cubic-bezier(0.25,0.46,0.45,0.94) forwards; }
+  .animate-slide-in-left    { animation: slide-in-left 0.35s cubic-bezier(0.25,0.46,0.45,0.94) forwards; }
+  .animate-slide-down       { animation: slide-down 0.3s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .animate-pulse-gold       { animation: pulse-gold 1.5s infinite; }
+  .animate-fade-in          { animation: fade-in 0.4s ease forwards; }
+  .animate-slide-up         { animation: slide-up 0.4s ease forwards; }
+  .animate-scroll-reveal    { animation: scroll-reveal 0.65s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .animate-cart-bounce      { animation: cart-bounce 0.5s cubic-bezier(0.36,0.07,0.19,0.97); }
+  .animate-heartbeat        { animation: heartbeat 0.45s ease; }
+  .animate-ripple           { animation: ripple 0.6s ease-out forwards; }
+  .animate-fly-to-cart      { animation: fly-to-cart 0.7s cubic-bezier(0.4,0,0.2,1) forwards; }
+  .animate-cart-item-in     { animation: cart-item-in 0.4s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .animate-count-up         { animation: count-up 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+  .animate-particle-float   { animation: particle-float var(--dur,8s) ease-in-out infinite; }
+  .animate-shimmer          { animation: shimmer 1.8s ease-in-out infinite; }
+  .animate-page-in          { animation: page-in 0.5s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .animate-scale-in         { animation: scale-in 0.3s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+  .animate-shake            { animation: shake 0.4s ease; }
+
+  /* ── Hide scrollbar cross-browser ── */
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+
+  /* ── Safe area insets (notch / home bar) ── */
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+  .pl-safe { padding-left: env(safe-area-inset-left, 0px); }
+  .pr-safe { padding-right: env(safe-area-inset-right, 0px); }
+
+  /* ── Touch action helpers ── */
+  .touch-pan-x  { touch-action: pan-x; }
+  .touch-pan-y  { touch-action: pan-y; }
+  .touch-none   { touch-action: none; }
+
+  /* ── Text utilities ── */
+  .text-balance { text-wrap: balance; }
+  .break-words  { overflow-wrap: break-word; word-break: break-word; }
+
+  /* ── Scroll-reveal states ── */
+  .reveal-hidden { opacity: 0; transform: translateY(32px); }
+  .reveal-ready  { opacity: 1; }
+
+  /* ── Line clamp utilities ── */
+  .line-clamp-1 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
+  .line-clamp-2 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .line-clamp-3 { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+
+  /* ── Focus ring for accessibility ── */
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C0392B] focus-visible:ring-offset-2;
+  }
+}
+
+/* ─── Keyframes ─────────────────────────────────────────────────────────────── */
+@keyframes marquee        { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+@keyframes float          { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-15px)} }
+@keyframes bounce-short   { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+@keyframes slide-in-right { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+@keyframes slide-in-left  { from{transform:translateX(-40px);opacity:0} to{transform:translateX(0);opacity:1} }
+@keyframes slide-down     { from{transform:translateY(-10px);opacity:0} to{transform:translateY(0);opacity:1} }
+@keyframes pulse-gold     { 0%,100%{box-shadow:0 0 0 0 rgba(212,175,55,0.5)} 70%{box-shadow:0 0 0 6px rgba(212,175,55,0)} }
+@keyframes fade-in        { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+@keyframes slide-up       { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes shimmer        { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+@keyframes page-in        { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+@keyframes scale-in       { from{opacity:0;transform:scale(0.92)} to{opacity:1;transform:scale(1)} }
+@keyframes shake          { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-6px)} 40%,80%{transform:translateX(6px)} }
+
+@keyframes scroll-reveal {
+  from { opacity:0; transform:translateY(32px) scale(0.97); }
+  to   { opacity:1; transform:translateY(0)    scale(1);    }
+}
+
+@keyframes cart-bounce {
+  0%,100% { transform: scale(1) rotate(0deg); }
+  20%     { transform: scale(1.35) rotate(-8deg); }
+  40%     { transform: scale(0.9) rotate(5deg); }
+  60%     { transform: scale(1.15) rotate(-3deg); }
+  80%     { transform: scale(0.97) rotate(1deg); }
+}
+
+@keyframes heartbeat {
+  0%,100% { transform: scale(1); }
+  25%     { transform: scale(1.35); }
+  50%     { transform: scale(0.9); }
+  75%     { transform: scale(1.2); }
+}
+
+@keyframes ripple {
+  0%   { transform: scale(0); opacity: 0.5; }
+  100% { transform: scale(4); opacity: 0; }
+}
+
+@keyframes fly-to-cart {
+  0%   { transform: translate(0,0) scale(1);   opacity: 1; }
+  60%  { transform: translate(var(--fly-x,-120px), var(--fly-y,-200px)) scale(0.5); opacity: 0.8; }
+  100% { transform: translate(var(--fly-x,-120px), var(--fly-y,-200px)) scale(0);  opacity: 0; }
+}
+
+@keyframes cart-item-in {
+  from { opacity:0; transform: translateX(24px); }
+  to   { opacity:1; transform: translateX(0); }
+}
+
+@keyframes count-up {
+  from { transform: translateY(6px) scale(0.8); opacity: 0; }
+  to   { transform: translateY(0)   scale(1);   opacity: 1; }
+}
+
+@keyframes particle-float {
+  0%,100% { transform: translateY(0)     translateX(0)    rotate(0deg);   opacity:0.6; }
+  33%     { transform: translateY(-30px) translateX(10px) rotate(120deg); opacity:0.9; }
+  66%     { transform: translateY(-15px) translateX(-8px) rotate(240deg); opacity:0.5; }
+}
