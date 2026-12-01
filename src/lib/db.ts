@@ -1,9 +1,30 @@
-import { neon } from '@neondatabase/serverless';
+import { neon, NeonQueryFunction } from '@neondatabase/serverless';
 
-// Single connection instance — reused across all requests in the same
-// serverless function instance (Neon uses HTTP, so this is a persistent
-// HTTP client, not a TCP pool).
-const sql = neon(process.env.DATABASE_URL!);
+// ── Lazy connection — only created on first use ───────────────────────────────
+// This avoids a build-time crash when DATABASE_URL is not set (e.g. CI / local dev).
+let _sql: NeonQueryFunction<false, false> | null = null;
+
+function getSql(): NeonQueryFunction<false, false> {
+  if (!_sql) {
+    const url = process.env.DATABASE_URL;
+    if (!url) throw new Error('DATABASE_URL environment variable is not set.');
+    _sql = neon(url);
+  }
+  return _sql;
+}
+
+// A proxy so callers can still write `sql\`...\`` without changing call sites.
+const sql: NeonQueryFunction<false, false> = new Proxy({} as NeonQueryFunction<false, false>, {
+  apply(_target, _thisArg, args) {
+    // @ts-expect-error Proxy forwarding
+    return getSql()(...args);
+  },
+  get(_target, prop) {
+    // @ts-expect-error Proxy forwarding
+    return getSql()[prop];
+  },
+});
+
 export default sql;
 
 // ─── Schema + Indexes ─────────────────────────────────────────────────────────
@@ -94,22 +115,22 @@ export const CREATE_TABLES = `
     id           TEXT PRIMARY KEY,
     started_at   TIMESTAMPTZ DEFAULT NOW(),
     ended_at     TIMESTAMPTZ,
-    duration_sec INT,           -- total seconds on site
-    page_count   INT DEFAULT 0, -- number of tab switches
-    is_bounce    BOOLEAN DEFAULT TRUE -- left without navigating
+    duration_sec INT,
+    page_count   INT DEFAULT 0,
+    is_bounce    BOOLEAN DEFAULT TRUE
   );
 
   CREATE TABLE IF NOT EXISTS analytics_events (
     id           BIGSERIAL PRIMARY KEY,
     session_id   TEXT NOT NULL,
-    event_type   TEXT NOT NULL, -- 'page_view' | 'product_view' | 'add_to_cart' | 'search' | 'purchase' | 'wishlist'
-    tab          TEXT,          -- activeTab value
-    product_id   TEXT,          -- product involved (if any)
+    event_type   TEXT NOT NULL,
+    tab          TEXT,
+    product_id   TEXT,
     product_name TEXT,
     category     TEXT,
     search_query TEXT,
-    value_ngn    INT,           -- monetary value (order total, product price)
-    meta         JSONB,         -- anything extra
+    value_ngn    INT,
+    meta         JSONB,
     created_at   TIMESTAMPTZ DEFAULT NOW()
   );
 
@@ -158,7 +179,6 @@ export async function createUser(data: {
 }
 
 // ─── Products ─────────────────────────────────────────────────────────────────
-// Paginated fetch — limit defaults to 100 which is more than enough for this store
 export async function getProducts(limit = 200, offset = 0) {
   return await sql`
     SELECT * FROM products
@@ -278,7 +298,6 @@ export async function deleteProductFromDb(id: string) {
 }
 
 // ─── Orders ───────────────────────────────────────────────────────────────────
-// Paginated — admin sees latest 500 by default
 export async function getOrders(limit = 500, offset = 0) {
   return await sql`SELECT * FROM orders ORDER BY date DESC LIMIT ${limit} OFFSET ${offset}`;
 }
@@ -348,7 +367,6 @@ export async function saveReview(data: {
 
 // ─── Newsletter ───────────────────────────────────────────────────────────────
 export async function saveNewsletterSubscriber(email: string) {
-  // Use crypto.randomUUID for collision-free IDs under concurrency
   const id = crypto.randomUUID();
   return await sql`
     INSERT INTO newsletter_subscribers (id, email)
@@ -420,7 +438,6 @@ export async function getAnalyticsReport(days = 30) {
     bounceRate,
   ] = await Promise.all([
 
-    // Average session duration + total sessions
     sql`
       SELECT
         COUNT(*)                             AS total_sessions,
@@ -431,7 +448,6 @@ export async function getAnalyticsReport(days = 30) {
       WHERE started_at >= ${since}
     `,
 
-    // Most viewed products
     sql`
       SELECT product_id, product_name, category,
              COUNT(*) AS views,
@@ -445,7 +461,6 @@ export async function getAnalyticsReport(days = 30) {
       LIMIT 10
     `,
 
-    // Least purchased products (has views but fewest purchases)
     sql`
       SELECT v.product_id, v.product_name, v.category,
              v.views,
@@ -466,7 +481,6 @@ export async function getAnalyticsReport(days = 30) {
       LIMIT 10
     `,
 
-    // Top search queries
     sql`
       SELECT search_query, COUNT(*) AS count
       FROM analytics_events
@@ -479,7 +493,6 @@ export async function getAnalyticsReport(days = 30) {
       LIMIT 10
     `,
 
-    // Revenue by day
     sql`
       SELECT
         DATE_TRUNC('day', date)::date AS day,
@@ -492,7 +505,6 @@ export async function getAnalyticsReport(days = 30) {
       ORDER BY day ASC
     `,
 
-    // Category breakdown
     sql`
       SELECT category, COUNT(*) AS views
       FROM analytics_events
@@ -503,7 +515,6 @@ export async function getAnalyticsReport(days = 30) {
       ORDER BY views DESC
     `,
 
-    // Cart abandonment (added to cart but no purchase in same session)
     sql`
       SELECT
         COUNT(DISTINCT a.session_id) AS carts_started,
@@ -518,7 +529,6 @@ export async function getAnalyticsReport(days = 30) {
       ) p ON a.session_id = p.session_id
     `,
 
-    // Delivery vs pickup split from orders
     sql`
       SELECT fulfillment_type, COUNT(*) AS count
       FROM orders
@@ -526,7 +536,6 @@ export async function getAnalyticsReport(days = 30) {
       GROUP BY fulfillment_type
     `,
 
-    // Review stats
     sql`
       SELECT
         COUNT(*)             AS total_reviews,
@@ -535,7 +544,6 @@ export async function getAnalyticsReport(days = 30) {
       WHERE created_at >= ${since}
     `,
 
-    // Bounce rate
     sql`
       SELECT
         COUNT(*) AS total,

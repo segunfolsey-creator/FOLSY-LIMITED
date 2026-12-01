@@ -1,15 +1,19 @@
 import { jwtVerify, SignJWT } from 'jose';
 import { NextRequest } from 'next/server';
 
-// SECURITY: Fail hard at startup if JWT_SECRET is not set.
-// Never use a hardcoded fallback — that would allow token forgery with a known key.
-const rawSecret = process.env.JWT_SECRET;
-if (!rawSecret && process.env.NODE_ENV === 'production') {
-  throw new Error('[auth] JWT_SECRET environment variable is not set. Application cannot start.');
+// ── Lazy secret — resolved on first use, not at module load ──────────────────
+// This avoids a build-time crash when JWT_SECRET is not set.
+function getSecret(): Uint8Array {
+  const raw = process.env.JWT_SECRET;
+  if (!raw) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('[auth] JWT_SECRET environment variable is not set.');
+    }
+    // Dev/test fallback — never used in production
+    return new TextEncoder().encode('dev-only-secret-not-for-production');
+  }
+  return new TextEncoder().encode(raw);
 }
-const JWT_SECRET = new TextEncoder().encode(
-  rawSecret || 'dev-only-secret-not-for-production'
-);
 
 export interface AuthPayload {
   userId: string;
@@ -19,14 +23,13 @@ export interface AuthPayload {
 
 /**
  * Mint a signed JWT. Single source of truth — used by auth/route.ts.
- * Exported here so we never duplicate the JWT_SECRET definition.
  */
 export async function mintJWT(payload: { userId: string; email: string; isAdmin: boolean }): Promise<string> {
   return new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })
     .setExpirationTime('7d')
     .setIssuedAt()
-    .sign(JWT_SECRET);
+    .sign(getSecret());
 }
 
 /**
@@ -38,7 +41,7 @@ export async function verifyAuthAsync(req: NextRequest): Promise<AuthPayload | n
     const authHeader = req.headers.get('authorization');
     if (!authHeader?.startsWith('Bearer ')) return null;
     const token = authHeader.slice(7);
-    const { payload } = await jwtVerify(token, JWT_SECRET);
+    const { payload } = await jwtVerify(token, getSecret());
     if (!payload.userId || !payload.email) return null;
     return {
       userId:  payload.userId  as string,
