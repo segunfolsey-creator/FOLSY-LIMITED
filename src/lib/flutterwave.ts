@@ -1,0 +1,61 @@
+import 'server-only';
+
+const API = 'https://api.flutterwave.com/v3';
+
+function key() {
+  const k = process.env.FLUTTERWAVE_SECRET_KEY;
+  if (!k) throw new Error('FLUTTERWAVE_SECRET_KEY is not set');
+  return k;
+}
+
+/** Creates a hosted-checkout payment link (Flutterwave Standard). */
+export async function createPaymentLink(input: {
+  txRef: string;
+  amount: number;
+  redirectUrl: string;
+  customer: { email: string; name: string; phone: string };
+  title: string;
+}) {
+  const res = await fetch(`${API}/payments`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key()}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      tx_ref: input.txRef,
+      amount: input.amount,
+      currency: 'NGN',
+      redirect_url: input.redirectUrl,
+      payment_options: 'card,banktransfer,ussd',
+      customer: { email: input.customer.email, name: input.customer.name, phonenumber: input.customer.phone },
+      customizations: { title: input.title, description: `Payment for order ${input.txRef}` },
+    }),
+    cache: 'no-store',
+  });
+  const json = (await res.json().catch(() => null)) as { status?: string; data?: { link?: string }; message?: string } | null;
+  if (!res.ok || json?.status !== 'success' || !json.data?.link) {
+    throw new Error(`Flutterwave: ${json?.message ?? res.statusText}`);
+  }
+  return json.data.link;
+}
+
+export type VerifiedTransaction = {
+  id: number;
+  status: string;
+  txRef: string;
+  amount: number;
+  currency: string;
+};
+
+/** Verifies a transaction server-to-server. Never trust redirect query params alone. */
+export async function verifyTransaction(transactionId: string): Promise<VerifiedTransaction | null> {
+  if (!/^\d+$/.test(transactionId)) return null;
+  const res = await fetch(`${API}/transactions/${transactionId}/verify`, {
+    headers: { Authorization: `Bearer ${key()}` },
+    cache: 'no-store',
+  });
+  const json = (await res.json().catch(() => null)) as
+    | { status?: string; data?: { id: number; status: string; tx_ref: string; amount: number; currency: string } }
+    | null;
+  if (!res.ok || json?.status !== 'success' || !json.data) return null;
+  const d = json.data;
+  return { id: d.id, status: d.status, txRef: d.tx_ref, amount: d.amount, currency: d.currency };
+}

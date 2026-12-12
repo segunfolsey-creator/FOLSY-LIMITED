@@ -1,0 +1,108 @@
+import Link from 'next/link';
+import { RevenueChart } from '@/components/admin/revenue-chart';
+import { cn, formatDateTime, formatNaira } from '@/lib/format';
+import { getDashboard } from '@/server/admin';
+import { expireStaleOrders } from '@/server/orders';
+import { Panel, StatusPill } from './ui';
+
+export const metadata = { title: 'Overview' };
+
+function Change({ value }: { value: number | null }) {
+  if (value === null) return <span className="text-xs text-ink-faint">No prior data</span>;
+  return (
+    <span className={cn('text-xs font-semibold', value >= 0 ? 'text-ok' : 'text-sale')}>
+      {value >= 0 ? '▲' : '▼'} {Math.abs(value)}% vs previous 30 days
+    </span>
+  );
+}
+
+export default async function AdminHome() {
+  await expireStaleOrders();
+  const d = await getDashboard(30);
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="text-3xl font-extrabold font-wide">Overview</h1>
+        <p className="text-sm text-ink-soft">Last 30 days</p>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Panel>
+          <p className="text-sm text-ink-soft">Revenue</p>
+          <p className="mt-1 text-3xl font-bold tabular">{formatNaira(d.revenue)}</p>
+          <Change value={d.revenueChange} />
+        </Panel>
+        <Panel>
+          <p className="text-sm text-ink-soft">Orders</p>
+          <p className="mt-1 text-3xl font-bold tabular">{d.orders}</p>
+          <Change value={d.ordersChange} />
+        </Panel>
+        <Panel>
+          <p className="text-sm text-ink-soft">Average order</p>
+          <p className="mt-1 text-3xl font-bold tabular">{formatNaira(d.aov)}</p>
+        </Panel>
+        <Panel>
+          <p className="text-sm text-ink-soft">New customers</p>
+          <p className="mt-1 text-3xl font-bold tabular">{d.newCustomers}</p>
+          {d.pendingReviews > 0 && (
+            <Link href="/admin/reviews" className="text-xs font-semibold text-adire hover:underline">{d.pendingReviews} reviews to moderate</Link>
+          )}
+        </Panel>
+      </div>
+
+      <Panel title="Daily revenue">
+        <RevenueChart data={d.series} />
+      </Panel>
+
+      <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
+        <Panel title="Latest orders" action={<Link href="/admin/orders" className="text-sm font-semibold text-adire hover:underline">All orders</Link>}>
+          {d.recent.length === 0 ? (
+            <p className="text-sm text-ink-soft">No orders yet. They’ll appear here as soon as customers check out.</p>
+          ) : (
+            <ul className="divide-y divide-line">
+              {d.recent.map((o) => (
+                <li key={o.id}>
+                  <Link href={`/admin/orders/${o.id}`} className="flex items-center gap-4 py-3 text-sm hover:bg-mist/60">
+                    <span className="w-28 font-semibold">{o.number}</span>
+                    <span className="flex-1 truncate text-ink-soft">{o.shippingAddress.fullName}</span>
+                    <span className="hidden text-xs text-ink-faint sm:block">{formatDateTime(o.createdAt)}</span>
+                    <StatusPill status={o.status} />
+                    <span className="w-24 text-right font-semibold tabular">{formatNaira(o.total)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+        <div className="space-y-6">
+          <Panel title="Running low">
+            {d.lowStock.length === 0 ? (
+              <p className="text-sm text-ink-soft">Every variant has 3 or more in stock.</p>
+            ) : (
+              <ul className="space-y-2 text-sm">
+                {d.lowStock.map((v) => (
+                  <li key={v.id} className="flex items-center justify-between gap-3">
+                    <Link href={`/admin/products/${v.productId}`} className="truncate hover:underline">
+                      {v.name} <span className="text-ink-soft">({v.color} / {v.size})</span>
+                    </Link>
+                    <span className={cn('font-semibold tabular', v.stock === 0 ? 'text-sale' : 'text-ink')}>{v.stock === 0 ? 'Sold out' : `${v.stock} left`}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Panel>
+          <Panel title="Best sellers">
+            <ol className="space-y-2 text-sm">
+              {d.topProducts.map((p) => (
+                <li key={p.id} className="flex justify-between gap-3">
+                  <Link href={`/admin/products/${p.id}`} className="truncate hover:underline">{p.name}</Link>
+                  <span className="text-ink-soft tabular">{p.sold} sold</span>
+                </li>
+              ))}
+            </ol>
+          </Panel>
+        </div>
+      </div>
+    </div>
+  );
+}

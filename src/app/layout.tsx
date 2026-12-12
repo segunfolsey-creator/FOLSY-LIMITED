@@ -1,60 +1,55 @@
 import type { Metadata, Viewport } from 'next';
+import { Archivo } from 'next/font/google';
+import { Toaster } from 'sonner';
+import { siteConfig } from '@/lib/config';
 import './globals.css';
-import { GoogleOAuthProvider } from '@react-oauth/google';
+
+const archivo = Archivo({
+  subsets: ['latin', 'latin-ext'],
+  axes: ['wdth'],
+  variable: '--font-archivo',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://folseylimited.com'),
-  title: 'Folsey Limited — Style. Elevated.',
-  description:
-    "Premium fashion for every occasion — women's clothing, men's clothing, shoes, bags and accessories. Shop Folsey Limited.",
-  keywords: ['fashion', 'clothing', 'shoes', 'bags', 'accessories', 'Nigerian fashion', 'Folsey Limited', 'style'],
-  authors: [{ name: 'Folsey Limited' }],
-  creator: 'Folsey Limited',
+  metadataBase: new URL(siteConfig.url),
+  title: { default: `${siteConfig.name} — ${siteConfig.tagline}`, template: `%s · ${siteConfig.name}` },
+  description: siteConfig.description,
+  applicationName: siteConfig.name,
   openGraph: {
-    title: 'Folsey Limited — Style. Elevated.',
-    description: "Premium fashion for every occasion — women's clothing, men's clothing, shoes, bags and accessories.",
-    url: 'https://folseylimited.com',
-    siteName: 'Folsey Limited',
-    images: [{ url: '/images/logo.png', width: 800, height: 600, alt: 'Folsey Limited' }],
-    locale: 'en_NG',
     type: 'website',
+    siteName: siteConfig.name,
+    locale: 'en_NG',
+    url: siteConfig.url,
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Folsey Limited — Style. Elevated.',
-    description: "Premium fashion for every occasion — women's clothing, men's clothing, shoes, bags and accessories.",
-    images: ['/images/logo.png'],
-  },
-  manifest: '/manifest.json',
+  twitter: { card: 'summary_large_image' },
   formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#C0392B',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b0f26' },
+  ],
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 5,
 };
+
+// Applies the saved theme before paint so there is no flash.
+const themeScript = `try{if(localStorage.getItem('fl_theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en-NG" className={archivo.variable} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-        <link rel="icon" href="/images/logo.png" type="image/png" />
-        <link rel="apple-touch-icon" href="/images/logo.png" />
-        {/* Fix deprecated apple-mobile-web-app-capable warning */}
-        <meta name="mobile-web-app-capable" content="yes" />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="font-sans antialiased" suppressHydrationWarning>
-        <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!}>
-          {children}
-        </GoogleOAuthProvider>
+      <body className="min-h-dvh">
+        <a href="#main" className="sr-only z-[60] rounded-sm bg-ink px-4 py-2 text-paper focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
+          Skip to content
+        </a>
+        {children}
+        <Toaster position="bottom-center" toastOptions={{ classNames: { toast: '!rounded-sm !font-sans !border-line !shadow-pop', actionButton: '!bg-ink !text-paper' } }} />
       </body>
     </html>
   );

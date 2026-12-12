@@ -1,77 +1,87 @@
-import { jwtVerify, SignJWT } from 'jose';
-import { NextRequest } from 'next/server';
+import 'server-only';
+import { betterAuth } from 'better-auth';
+import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { nextCookies } from 'better-auth/next-js';
+import { admin } from 'better-auth/plugins';
+import { db } from '@/db';
+import * as schema from '@/db/schema';
+import { features, siteConfig } from './config';
+import { passwordResetEmail, sendEmail } from './email';
 
-// ── Lazy secret — resolved on first use, not at module load ──────────────────
-// This avoids a build-time crash when JWT_SECRET is not set.
-function getSecret(): Uint8Array {
-  const raw = process.env.JWT_SECRET;
-  if (!raw) {
-    if (process.env.NODE_ENV === 'production') {
-      throw new Error('[auth] JWT_SECRET environment variable is not set.');
-    }
-    // Dev/test fallback — never used in production
-    return new TextEncoder().encode('dev-only-secret-not-for-production');
-  }
-  return new TextEncoder().encode(raw);
-}
+const adminEmail = process.env.ADMIN_EMAIL?.toLowerCase();
 
-export interface AuthPayload {
-  userId: string;
-  email: string;
-  isAdmin: boolean;
-}
+export const auth = betterAuth({
+  appName: siteConfig.name,
+  baseURL: process.env.BETTER_AUTH_URL ?? siteConfig.url,
+  database: drizzleAdapter(db, {
+    provider: 'pg',
+    schema: {
+      user: schema.user,
+      session: schema.session,
+      account: schema.account,
+      verification: schema.verification,
+      rateLimit: schema.rateLimit,
+    },
+  }),
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+    maxPasswordLength: 128,
+    autoSignIn: true,
+    resetPasswordTokenExpiresIn: 60 * 60,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmail(passwordResetEmail(user.email, url));
+    },
+  },
+  socialProviders: features.google
+    ? {
+        google: {
+          clientId: process.env.GOOGLE_CLIENT_ID!,
+          clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+          prompt: 'select_account',
+        },
+      }
+    : {},
+  account: {
+    // One person, one account: signing in with Google links to an existing
+    // email/password account with the same verified email.
+    accountLinking: { enabled: true, trustedProviders: ['google', 'email-password'] },
+  },
+  user: {
+    additionalFields: {
+      phone: { type: 'string', required: false, input: true },
+    },
+    deleteUser: { enabled: true },
+  },
+  session: {
+    expiresIn: 60 * 60 * 24 * 30,
+    updateAge: 60 * 60 * 24,
+    cookieCache: { enabled: true, maxAge: 5 * 60 },
+  },
+  rateLimit: {
+    enabled: true,
+    storage: 'database',
+    window: 60,
+    max: 100,
+    customRules: {
+      '/sign-in/email': { window: 60, max: 8 },
+      '/sign-up/email': { window: 60, max: 5 },
+      '/request-password-reset': { window: 300, max: 3 },
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user) => {
+          if (adminEmail && user.email?.toLowerCase() === adminEmail) {
+            return { data: { ...user, role: 'admin' } };
+          }
+        },
+      },
+    },
+  },
+  plugins: [admin({ defaultRole: 'customer', adminRoles: ['admin'] }), nextCookies()],
+});
 
-/**
- * Mint a signed JWT. Single source of truth — used by auth/route.ts.
- */
-export async function mintJWT(payload: { userId: string; email: string; isAdmin: boolean }): Promise<string> {
-  return new SignJWT(payload)
-    .setProtectedHeader({ alg: 'HS256' })
-    .setExpirationTime('7d')
-    .setIssuedAt()
-    .sign(getSecret());
-}
-
-/**
- * Full async JWT verification — cryptographically validates the signature.
- * Returns null if token is missing, malformed, expired, or has invalid signature.
- */
-export async function verifyAuthAsync(req: NextRequest): Promise<AuthPayload | null> {
-  try {
-    const authHeader = req.headers.get('authorization');
-    if (!authHeader?.startsWith('Bearer ')) return null;
-    const token = authHeader.slice(7);
-    const { payload } = await jwtVerify(token, getSecret());
-    if (!payload.userId || !payload.email) return null;
-    return {
-      userId:  payload.userId  as string,
-      email:   payload.email   as string,
-      isAdmin: payload.isAdmin as boolean,
-    };
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Requires any authenticated user. Returns null if token missing/invalid.
- */
-export async function requireAuth(req: NextRequest): Promise<AuthPayload | null> {
-  return verifyAuthAsync(req);
-}
-
-/**
- * Requires admin. Returns null if not admin or token invalid.
- */
-export async function verifyAdmin(req: NextRequest): Promise<AuthPayload | null> {
-  const auth = await verifyAuthAsync(req);
-  if (!auth?.isAdmin) return null;
-  return auth;
-}
-
-/**
- * @deprecated Use verifyAuthAsync instead.
- */
-export async function verifyAuth(req: NextRequest): Promise<AuthPayload | null> {
-  return verifyAuthAsync(req);
-}
+export type Session = typeof auth.$Infer.Session;
