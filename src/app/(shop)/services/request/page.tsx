@@ -12,7 +12,7 @@ export default async function RequestPage() {
         <div className="mb-8 text-center">
           <h1 className="mb-4 text-4xl font-bold">Request a Quote</h1>
           <p className="text-lg text-muted-foreground">
-            Tell us what you need and we'll provide a customized quote within 24-48 hours
+            Tell us what you need and we&apos;ll provide a customized quote within 24-48 hours
           </p>
         </div>
         <SourcingRequestForm user={session?.user} />

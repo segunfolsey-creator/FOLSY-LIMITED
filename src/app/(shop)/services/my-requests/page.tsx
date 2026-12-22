@@ -70,7 +70,7 @@ export default async function MyRequestsPage() {
       {requests.length === 0 ? (
         <Card className="p-12 text-center">
           <p className="mb-4 text-lg text-muted-foreground">
-            You haven't submitted any sourcing requests yet
+            You haven&apos;t submitted any sourcing requests yet
           </p>
           <ButtonLink href="/services/request">Submit Your First Request</ButtonLink>
         </Card>

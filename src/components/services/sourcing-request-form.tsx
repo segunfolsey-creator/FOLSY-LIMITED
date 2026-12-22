@@ -202,7 +202,7 @@ export function SourcingRequestForm({ user }: Props) {
           <div className="rounded-lg bg-green-50 p-4 text-green-800">
             <p className="font-semibold">Request submitted successfully!</p>
             <p className="mt-1 text-sm">
-              Your request number is <strong>{state.requestNumber}</strong>. We'll review your
+              Your request number is <strong>{state.requestNumber}</strong>. We&apos;ll review your
               request and send you a quote within 24-48 hours.
             </p>
             {state.accessLink && (

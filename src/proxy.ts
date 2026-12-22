@@ -30,7 +30,7 @@ export async function proxy(request: NextRequest) {
   
   // Rate limiting for API routes
   if (pathname.startsWith('/api/')) {
-    const strictPaths = ['/api/admin', '/api/webhooks', '/api/tracking/search'];
+    const strictPaths = ['/api/auth', '/api/admin', '/api/webhooks', '/api/tracking/search'];
     const isStrict = strictPaths.some(path => pathname.startsWith(path));
     const limiter = isStrict ? rateLimiters.apiStrict : rateLimiters.api;
     
