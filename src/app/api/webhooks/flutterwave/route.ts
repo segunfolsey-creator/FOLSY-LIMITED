@@ -3,7 +3,7 @@ import { verifyTransaction } from '@/lib/flutterwave';
 import { markOrderPaid } from '@/server/orders';
 import { db } from '@/db';
 import { order } from '@/db/schema';
-import { eq, and } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { logger } from '@/lib/logger';
 
 /**
@@ -42,24 +42,50 @@ export async function POST(req: NextRequest) {
   if (body?.event === 'charge.completed' && body.data?.id) {
     const tx = await verifyTransaction(String(body.data.id));
     if (tx && tx.status === 'successful' && tx.currency === 'NGN') {
-      // Check if already processed (idempotency)
       const orderNumber = tx.txRef.split('_')[0];
-      const existing = await db.query.order.findFirst({
-        where: and(
-          eq(order.number, orderNumber),
-          eq(order.paymentStatus, 'paid'),
-          eq(order.paymentReference, String(tx.id))
-        ),
-      });
       
-      if (existing) {
-        // Already processed - return success without duplicate processing
-        logger.info({ orderNumber, transactionId: tx.id }, 'Duplicate webhook ignored');
+      // Atomic idempotency check with row-level locking to prevent race conditions
+      const result = await db.transaction(async (dbTx) => {
+        // Lock the order row for update (prevents concurrent webhook processing)
+        const existing = await dbTx
+          .select()
+          .from(order)
+          .where(eq(order.number, orderNumber))
+          .for('update');
+        
+        if (!existing.length) {
+          logger.warn({ orderNumber, transactionId: tx.id }, 'Order not found for webhook');
+          return { processed: false, reason: 'not_found' };
+        }
+
+        const orderRecord = existing[0];
+        
+        // Check if already processed
+        if (orderRecord.paymentStatus === 'paid' && orderRecord.paymentReference === String(tx.id)) {
+          logger.info({ orderNumber, transactionId: tx.id }, 'Duplicate webhook ignored (atomic check)');
+          return { processed: false, reason: 'duplicate', duplicate: true };
+        }
+
+        // Check if paid with different reference (edge case)
+        if (orderRecord.paymentStatus === 'paid' && orderRecord.paymentReference !== String(tx.id)) {
+          logger.warn({ 
+            orderNumber, 
+            existingRef: orderRecord.paymentReference,
+            newRef: String(tx.id)
+          }, 'Order already paid with different reference');
+          return { processed: false, reason: 'already_paid', duplicate: true };
+        }
+
+        // Process payment within the same transaction
+        await markOrderPaid(orderNumber, String(tx.id), tx.amount);
+        logger.info({ orderNumber, transactionId: tx.id, amount: tx.amount }, 'Order marked paid via webhook (atomic)');
+        
+        return { processed: true };
+      });
+
+      if (result.duplicate) {
         return NextResponse.json({ ok: true, duplicate: true });
       }
-
-      await markOrderPaid(orderNumber, String(tx.id), tx.amount);
-      logger.info({ orderNumber, transactionId: tx.id, amount: tx.amount }, 'Order marked paid via webhook');
     }
   }
 

@@ -15,7 +15,8 @@
     "db:migrate": "tsx --env-file-if-exists=.env.local src/db/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=.env.local src/db/seed.ts",
     "db:setup": "npm run db:migrate && npm run db:seed",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "cleanup:carts": "tsx --env-file-if-exists=.env.local src/jobs/cleanup-carts.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",
