@@ -28,6 +28,11 @@ export type ProductCardData = {
 const live = and(eq(product.status, 'active'));
 const onSaleNow = sql`(${product.compareAtPrice} IS NOT NULL AND ${product.compareAtPrice} > ${product.price} AND (${product.saleEndsAt} IS NULL OR ${product.saleEndsAt} > now()))`;
 
+/** Escape SQL LIKE wildcards in user input */
+function escapeLikeWildcards(input: string): string {
+  return input.replace(/[%_\\]/g, '\\$&');
+}
+
 const cardFields = {
   id: product.id,
   slug: product.slug,
@@ -89,11 +94,12 @@ export type ListingQuery = {
 };
 
 function searchCondition(q: string) {
+  const safeTerm = escapeLikeWildcards(q);
   return sql`(
     to_tsvector('english', ${product.name} || ' ' || ${product.brand} || ' ' || ${product.description}) @@ websearch_to_tsquery('english', ${q})
     OR word_similarity(${q}, ${product.name}) > 0.45
-    OR ${product.name} ILIKE ${'%' + q + '%'}
-    OR ${product.brand} ILIKE ${'%' + q + '%'}
+    OR ${product.name} ILIKE ${'%' + safeTerm + '%'}
+    OR ${product.brand} ILIKE ${'%' + safeTerm + '%'}
     OR ${q} = ANY(${product.tags})
   )`;
 }
@@ -303,6 +309,7 @@ export async function getProductReviews(productId: string) {
 export async function searchSuggestions(q: string) {
   const term = q.trim().slice(0, 60);
   if (term.length < 2) return { products: [], categories: [], brands: [] };
+  const safeTerm = escapeLikeWildcards(term);
   const [products, cats, brands] = await Promise.all([
     db
       .select({
@@ -319,12 +326,12 @@ export async function searchSuggestions(q: string) {
     db
       .select({ slug: category.slug, name: category.name })
       .from(category)
-      .where(sql`${category.name} ILIKE ${'%' + term + '%'}`)
+      .where(sql`${category.name} ILIKE ${'%' + safeTerm + '%'}`)
       .limit(3),
     db
       .selectDistinct({ name: product.brand })
       .from(product)
-      .where(and(live, sql`(${product.brand} ILIKE ${'%' + term + '%'} OR word_similarity(${term}, ${product.brand}) > 0.5)`))
+      .where(and(live, sql`(${product.brand} ILIKE ${'%' + safeTerm + '%'} OR word_similarity(${term}, ${product.brand}) > 0.5)`))
       .limit(3),
   ]);
   return { products, categories: cats, brands: brands.map((b) => b.name) };

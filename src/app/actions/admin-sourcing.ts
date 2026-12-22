@@ -7,6 +7,7 @@ import { headers } from 'next/headers';
 import { z } from 'zod';
 import { eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
+import { logger } from '@/lib/logger';
 
 const quoteSchema = z.object({
   requestId: z.string().uuid(),
@@ -96,7 +97,7 @@ export async function createQuote(_prevState: State, formData: FormData): Promis
 
     return { success: true };
   } catch (error) {
-    console.error('Error creating quote:', error);
+    logger.error({ err: error, context: 'createQuote' }, 'Failed to create quote');
     return { error: 'Failed to create quote. Please try again.' };
   }
 }
@@ -143,7 +144,7 @@ export async function updateRequestStatus(_prevState: State, formData: FormData)
 
     return { success: true };
   } catch (error) {
-    console.error('Error updating request status:', error);
+    logger.error({ err: error, context: 'updateRequestStatus' }, 'Failed to update request status');
     return { error: 'Failed to update status. Please try again.' };
   }
 }

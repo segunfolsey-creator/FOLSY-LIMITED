@@ -5,6 +5,7 @@ import { and, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
+import DOMPurify from 'isomorphic-dompurify';
 import { db } from '@/db';
 import { slugify } from '@/lib/slug';
 import { coupon, couponType, product, productStatus, productVariant, review, stockAlert } from '@/db/schema';
@@ -20,13 +21,17 @@ function issues(err: z.ZodError) {
   return errors;
 }
 
+function stripHtml(text: string): string {
+  return DOMPurify.sanitize(text, { ALLOWED_TAGS: [] });
+}
+
 /* ───────────────────────────── Products ───────────────────────────── */
 
 const variantSchema = z.object({
   id: z.string().optional(),
-  sku: z.string().trim().min(2, 'SKU required').max(60),
-  size: z.string().trim().min(1, 'Size required').max(20),
-  color: z.string().trim().min(1, 'Colour required').max(40),
+  sku: z.string().trim().min(2, 'SKU required').max(60).transform(stripHtml),
+  size: z.string().trim().min(1, 'Size required').max(20).transform(stripHtml),
+  color: z.string().trim().min(1, 'Colour required').max(40).transform(stripHtml),
   colorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a hex colour like #1C3F94'),
   stock: z.coerce.number().int().min(0).max(100000),
 });
@@ -34,17 +39,17 @@ const variantSchema = z.object({
 const productSchema = z
   .object({
     id: z.string().optional(),
-    name: z.string().trim().min(2, 'Name required').max(120),
+    name: z.string().trim().min(2, 'Name required').max(120).transform(stripHtml),
     slug: z.string().trim().max(140).optional(),
-    brand: z.string().trim().min(1, 'Brand required').max(60),
+    brand: z.string().trim().min(1, 'Brand required').max(60).transform(stripHtml),
     categoryId: z.string().min(1, 'Pick a category'),
-    description: z.string().trim().max(4000),
-    details: z.array(z.string().trim().min(1).max(200)).max(20),
+    description: z.string().trim().max(4000).transform(stripHtml),
+    details: z.array(z.string().trim().min(1).max(200).transform(stripHtml)).max(20),
     price: z.coerce.number().int().min(100, 'Price must be at least ₦100'),
     compareAtPrice: z.coerce.number().int().positive().nullable(),
     saleEndsAt: z.string().nullable(),
-    images: z.array(z.object({ url: z.url('Use a full image URL'), alt: z.string().trim().max(200) })).min(1, 'Add at least one image').max(12),
-    tags: z.array(z.string().trim().toLowerCase().min(1).max(30)).max(20),
+    images: z.array(z.object({ url: z.url('Use a full image URL'), alt: z.string().trim().max(200).transform(stripHtml) })).min(1, 'Add at least one image').max(12),
+    tags: z.array(z.string().trim().toLowerCase().min(1).max(30).transform(stripHtml)).max(20),
     status: z.enum(productStatus.enumValues),
     featured: z.boolean(),
     variants: z.array(variantSchema).min(1, 'Add at least one size or colour'),
@@ -131,10 +136,35 @@ export async function setProductStatus(id: string, status: (typeof productStatus
 export async function cloudinarySignature() {
   await assertAdmin();
   if (!features.cloudinary) return null;
+  
   const timestamp = Math.round(Date.now() / 1000);
   const folder = 'FOLSY/products';
-  const signature = createHash('sha1').update(`folder=${folder}&timestamp=${timestamp}${process.env.CLOUDINARY_API_SECRET}`).digest('hex');
-  return { timestamp, folder, signature, apiKey: process.env.CLOUDINARY_API_KEY!, cloudName: process.env.CLOUDINARY_CLOUD_NAME! };
+  
+  // Add security parameters
+  const params = {
+    timestamp: timestamp.toString(),
+    folder,
+    resource_type: 'image',
+    allowed_formats: 'jpg,jpeg,png,webp',
+    max_file_size: '5000000', // 5MB
+  };
+  
+  // Sort params for signature generation
+  const sortedParams = Object.entries(params)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([k, v]) => `${k}=${v}`)
+    .join('&');
+  
+  const signature = createHash('sha1')
+    .update(`${sortedParams}${process.env.CLOUDINARY_API_SECRET}`)
+    .digest('hex');
+  
+  return {
+    ...params,
+    signature,
+    apiKey: process.env.CLOUDINARY_API_KEY!,
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME!,
+  };
 }
 
 /* ───────────────────────────── Coupons ───────────────────────────── */
