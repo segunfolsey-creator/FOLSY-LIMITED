@@ -1,8 +1,8 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import Image from 'next/image';
 import { ButtonLink } from '@/components/ui/button';
 
-export const metadata: Metadata = { title: 'About us', description: 'FOLSEY is a Lagos fashion store shipping clothing, shoes and accessories to every state in Nigeria.' };
+export const metadata: Metadata = { title: 'About us', description: 'FOLSY is a Lagos fashion store shipping clothing, shoes and accessories to every state in Nigeria.' };
 
 export default function AboutPage() {
   return (
@@ -11,7 +11,7 @@ export default function AboutPage() {
         <div>
           <h1 className="text-5xl font-extrabold font-wide sm:text-6xl">Made for how Lagos dresses</h1>
           <div className="mt-6 max-w-xl space-y-4 text-lg leading-relaxed text-ink-soft">
-            <p>FOLSEY started with a simple frustration: good clothes in Nigeria were either imported at silly prices or impossible to return. We fixed both.</p>
+            <p>FOLSY started with a simple frustration: good clothes in Nigeria were either imported at silly prices or impossible to return. We fixed both.</p>
             <p>We pick pieces that handle the heat, the traffic and the owambe. Then we price them fairly, deliver them fast, and take them back without a fight if they don’t fit.</p>
           </div>
           <ButtonLink href="/shop?sort=newest" size="lg" className="mt-8">See what’s new</ButtonLink>

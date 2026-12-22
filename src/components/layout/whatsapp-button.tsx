@@ -1,8 +1,8 @@
-import { siteConfig } from '@/lib/config';
+﻿import { siteConfig } from '@/lib/config';
 
 export function WhatsAppButton() {
   if (!siteConfig.whatsapp) return null;
-  const href = `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent('Hello FOLSEY, I have a question about an order.')}`;
+  const href = `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent('Hello FOLSY, I have a question about an order.')}`;
   return (
     <a
       href={href}

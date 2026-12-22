@@ -1,6 +1,6 @@
-# FOLSEY
+# FOLSY
 
-The FOLSEY online store: fashion for women, men and kids, delivered across Nigeria.
+The FOLSY online store: fashion for women, men and kids, delivered across Nigeria.
 
 Built with Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Drizzle ORM on Neon Postgres and Better Auth.
 

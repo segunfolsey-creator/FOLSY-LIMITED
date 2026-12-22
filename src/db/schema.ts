@@ -406,6 +406,111 @@ export const newsletterSubscriber = pgTable('newsletter_subscriber', {
   createdAt: createdAt(),
 });
 
+/* ───────────────────────── Sourcing Requests ───────────────────────── */
+
+export const serviceCategory = pgEnum('service_category', [
+  'clothing',
+  'general_merchandise',
+  'electronics',
+  'electricals',
+  'importation',
+  'exportation',
+  'contracts',
+  'supplies',
+  'vehicles',
+  'other',
+]);
+
+export const sourcingRequestStatus = pgEnum('sourcing_request_status', [
+  'pending',
+  'reviewing',
+  'quoted',
+  'negotiating',
+  'confirmed',
+  'completed',
+  'cancelled',
+]);
+
+export type RequestAttachment = {
+  url: string;
+  name: string;
+  size: number;
+  type: string;
+};
+
+export const sourcingRequest = pgTable(
+  'sourcing_request',
+  {
+    id: id(),
+    requestNumber: text('request_number').notNull().unique(),
+    userId: text('user_id').references(() => user.id, { onDelete: 'set null' }),
+    email: text('email').notNull(),
+    name: text('name').notNull(),
+    phone: text('phone').notNull(),
+    category: serviceCategory('category').notNull(),
+    title: text('title').notNull(),
+    description: text('description').notNull(),
+    quantity: text('quantity'),
+    budgetMin: integer('budget_min'),
+    budgetMax: integer('budget_max'),
+    preferredTimeline: text('preferred_timeline'),
+    deliveryLocation: text('delivery_location'),
+    attachments: jsonb('attachments').$type<RequestAttachment[]>().notNull().default([]),
+    status: sourcingRequestStatus('status').notNull().default('pending'),
+    adminNotes: text('admin_notes'),
+    /** Random token that lets a guest view their request. */
+    accessToken: text('access_token')
+      .notNull()
+      .$defaultFn(() => crypto.randomUUID()),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('sourcing_request_user_idx').on(t.userId, t.createdAt),
+    index('sourcing_request_status_idx').on(t.status, t.createdAt),
+    index('sourcing_request_category_idx').on(t.category),
+  ],
+);
+
+export const sourcingQuote = pgTable(
+  'sourcing_quote',
+  {
+    id: id(),
+    requestId: text('request_id')
+      .notNull()
+      .references(() => sourcingRequest.id, { onDelete: 'cascade' }),
+    quotedPrice: integer('quoted_price').notNull(),
+    breakdown: text('breakdown'),
+    terms: text('terms'),
+    deliveryTimeline: text('delivery_timeline'),
+    validUntil: timestamp('valid_until', { withTimezone: true }),
+    isAccepted: boolean('is_accepted'),
+    acceptedAt: timestamp('accepted_at', { withTimezone: true }),
+    createdBy: text('created_by')
+      .notNull()
+      .references(() => user.id, { onDelete: 'restrict' }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('sourcing_quote_request_idx').on(t.requestId)],
+);
+
+export const sourcingMessage = pgTable(
+  'sourcing_message',
+  {
+    id: id(),
+    requestId: text('request_id')
+      .notNull()
+      .references(() => sourcingRequest.id, { onDelete: 'cascade' }),
+    userId: text('user_id').references(() => user.id, { onDelete: 'set null' }),
+    senderName: text('sender_name').notNull(),
+    senderEmail: text('sender_email').notNull(),
+    isAdmin: boolean('is_admin').notNull().default(false),
+    message: text('message').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('sourcing_message_request_idx').on(t.requestId, t.createdAt)],
+);
+
 /* ───────────────────────────── Relations ───────────────────────────── */
 
 export const categoryRelations = relations(category, ({ many }) => ({ products: many(product) }));
@@ -455,6 +560,22 @@ export const userRelations = relations(user, ({ many }) => ({
   addresses: many(address),
 }));
 
+export const sourcingRequestRelations = relations(sourcingRequest, ({ one, many }) => ({
+  user: one(user, { fields: [sourcingRequest.userId], references: [user.id] }),
+  quotes: many(sourcingQuote),
+  messages: many(sourcingMessage),
+}));
+
+export const sourcingQuoteRelations = relations(sourcingQuote, ({ one }) => ({
+  request: one(sourcingRequest, { fields: [sourcingQuote.requestId], references: [sourcingRequest.id] }),
+  createdBy: one(user, { fields: [sourcingQuote.createdBy], references: [user.id] }),
+}));
+
+export const sourcingMessageRelations = relations(sourcingMessage, ({ one }) => ({
+  request: one(sourcingRequest, { fields: [sourcingMessage.requestId], references: [sourcingRequest.id] }),
+  user: one(user, { fields: [sourcingMessage.userId], references: [user.id] }),
+}));
+
 export type Product = typeof product.$inferSelect;
 export type ProductVariant = typeof productVariant.$inferSelect;
 export type Category = typeof category.$inferSelect;
@@ -463,3 +584,8 @@ export type OrderItem = typeof orderItem.$inferSelect;
 export type OrderStatus = (typeof orderStatus.enumValues)[number];
 export type Address = typeof address.$inferSelect;
 export type Coupon = typeof coupon.$inferSelect;
+export type SourcingRequest = typeof sourcingRequest.$inferSelect;
+export type SourcingQuote = typeof sourcingQuote.$inferSelect;
+export type SourcingMessage = typeof sourcingMessage.$inferSelect;
+export type ServiceCategory = (typeof serviceCategory.enumValues)[number];
+export type SourcingRequestStatus = (typeof sourcingRequestStatus.enumValues)[number];

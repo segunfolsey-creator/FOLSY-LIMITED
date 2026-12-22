@@ -7,10 +7,10 @@ import { createDb, type Database } from './client';
  * - DATABASE_URL empty → (development only) PGlite, a real Postgres engine
  *   stored in ./.data, so the store runs with zero setup.
  */
-const globalForDb = globalThis as unknown as { __folseyDb?: Database };
+const globalForDb = globalThis as unknown as { __FOLSYDb?: Database };
 
 function getDb(): Database {
-  return (globalForDb.__folseyDb ??= createDb());
+  return (globalForDb.__FOLSYDb ??= createDb());
 }
 
 /** Connects on first use, so importing this module (e.g. while Next collects page data) opens nothing. */

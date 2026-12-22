@@ -1,4 +1,4 @@
-'use server';
+﻿'use server';
 
 import { createHash } from 'node:crypto';
 import { and, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm';
@@ -132,7 +132,7 @@ export async function cloudinarySignature() {
   await assertAdmin();
   if (!features.cloudinary) return null;
   const timestamp = Math.round(Date.now() / 1000);
-  const folder = 'folsey/products';
+  const folder = 'FOLSY/products';
   const signature = createHash('sha1').update(`folder=${folder}&timestamp=${timestamp}${process.env.CLOUDINARY_API_SECRET}`).digest('hex');
   return { timestamp, folder, signature, apiKey: process.env.CLOUDINARY_API_KEY!, cloudName: process.env.CLOUDINARY_CLOUD_NAME! };
 }

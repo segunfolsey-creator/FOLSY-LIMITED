@@ -15,6 +15,13 @@
       "when": 1797034490294,
       "tag": "0001_search",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797927724318,
+      "tag": "0002_dazzling_runaways",
+      "breakpoints": true
     }
   ]
 }

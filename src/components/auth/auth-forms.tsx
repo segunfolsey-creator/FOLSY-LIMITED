@@ -105,7 +105,7 @@ export function LoginForm({ next: rawNext, google, initialError }: { next?: stri
         <Button type="submit" size="lg" className="w-full" loading={pending}>Sign in</Button>
       </form>
       <p className="mt-6 text-center text-sm text-ink-soft">
-        New to FOLSEY? <Link href={`/register?next=${encodeURIComponent(next)}`} className="link font-semibold text-ink">Create an account</Link>
+        New to FOLSY? <Link href={`/register?next=${encodeURIComponent(next)}`} className="link font-semibold text-ink">Create an account</Link>
       </p>
     </div>
   );

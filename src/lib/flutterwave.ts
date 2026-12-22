@@ -8,7 +8,13 @@ function key() {
   return k;
 }
 
-/** Creates a hosted-checkout payment link (Flutterwave Standard). */
+function subaccountId() {
+  return process.env.FLUTTERWAVE_SUBACCOUNT_ID ?? null;
+}
+
+/** Creates a hosted-checkout payment link (Flutterwave Standard).
+ *  All payments are routed to the configured subaccount so settlement
+ *  goes directly to Segun's account. */
 export async function createPaymentLink(input: {
   txRef: string;
   amount: number;
@@ -16,6 +22,8 @@ export async function createPaymentLink(input: {
   customer: { email: string; name: string; phone: string };
   title: string;
 }) {
+  const sub = subaccountId();
+
   const res = await fetch(`${API}/payments`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${key()}`, 'Content-Type': 'application/json' },
@@ -25,12 +33,32 @@ export async function createPaymentLink(input: {
       currency: 'NGN',
       redirect_url: input.redirectUrl,
       payment_options: 'card,banktransfer,ussd',
-      customer: { email: input.customer.email, name: input.customer.name, phonenumber: input.customer.phone },
-      customizations: { title: input.title, description: `Payment for order ${input.txRef}` },
+      customer: {
+        email: input.customer.email,
+        name: input.customer.name,
+        phonenumber: input.customer.phone,
+      },
+      customizations: {
+        title: input.title,
+        description: `Payment for order ${input.txRef}`,
+      },
+      // Route settlement to the subaccount; 100% of the transaction value
+      // is settled there (Flutterwave keeps its own processing fee separately).
+      ...(sub
+        ? {
+            subaccounts: [{ id: sub }],
+          }
+        : {}),
     }),
     cache: 'no-store',
   });
-  const json = (await res.json().catch(() => null)) as { status?: string; data?: { link?: string }; message?: string } | null;
+
+  const json = (await res.json().catch(() => null)) as {
+    status?: string;
+    data?: { link?: string };
+    message?: string;
+  } | null;
+
   if (!res.ok || json?.status !== 'success' || !json.data?.link) {
     throw new Error(`Flutterwave: ${json?.message ?? res.statusText}`);
   }
@@ -53,7 +81,16 @@ export async function verifyTransaction(transactionId: string): Promise<Verified
     cache: 'no-store',
   });
   const json = (await res.json().catch(() => null)) as
-    | { status?: string; data?: { id: number; status: string; tx_ref: string; amount: number; currency: string } }
+    | {
+        status?: string;
+        data?: {
+          id: number;
+          status: string;
+          tx_ref: string;
+          amount: number;
+          currency: string;
+        };
+      }
     | null;
   if (!res.ok || json?.status !== 'success' || !json.data) return null;
   const d = json.data;

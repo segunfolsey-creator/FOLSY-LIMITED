@@ -1,11 +1,21 @@
-import Link from 'next/link';
+﻿import Link from 'next/link';
 import { RevenueChart } from '@/components/admin/revenue-chart';
 import { cn, formatDateTime, formatNaira } from '@/lib/format';
+import { requireAdmin } from '@/lib/session';
 import { getDashboard } from '@/server/admin';
 import { expireStaleOrders } from '@/server/orders';
 import { Panel, StatusPill } from './ui';
 
 export const metadata = { title: 'Overview' };
+
+const OWNER_EMAIL = 'segunFOLSY@gmail.com';
+
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
+}
 
 function Change({ value }: { value: number | null }) {
   if (value === null) return <span className="text-xs text-ink-faint">No prior data</span>;
@@ -18,11 +28,28 @@ function Change({ value }: { value: number | null }) {
 
 export default async function AdminHome() {
   await expireStaleOrders();
-  const d = await getDashboard(30);
+  const [admin, d] = await Promise.all([requireAdmin(), getDashboard(30)]);
+  const firstName = admin.name.split(' ')[0] || 'Boss';
+  const isOwner = admin.email.toLowerCase() === OWNER_EMAIL;
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-3xl font-extrabold font-wide">Overview</h1>
+        <div>
+          {isOwner ? (
+            <>
+              <p className="text-sm text-ink-soft">{greeting()},</p>
+              <h1 className="text-3xl font-extrabold font-wide">
+                Welcome back, {firstName} 👋
+              </h1>
+              <p className="mt-1 text-sm text-ink-soft">
+                FOLSY is yours — here&apos;s how the store is doing.
+              </p>
+            </>
+          ) : (
+            <h1 className="text-3xl font-extrabold font-wide">Overview</h1>
+          )}
+        </div>
         <p className="text-sm text-ink-soft">Last 30 days</p>
       </div>
 

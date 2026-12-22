@@ -1,11 +1,11 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ProsePage } from '@/components/layout/prose-page';
 import { siteConfig } from '@/lib/config';
 import { formatNaira } from '@/lib/format';
 import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping';
 
-export const metadata: Metadata = { title: 'Help, delivery and returns', description: 'Delivery fees and times, returns, sizing and how to reach FOLSEY.' };
+export const metadata: Metadata = { title: 'Help, delivery and returns', description: 'Delivery fees and times, returns, sizing and how to reach FOLSY.' };
 
 export default function HelpPage() {
   const wa = siteConfig.whatsapp.replace(/\D/g, '');

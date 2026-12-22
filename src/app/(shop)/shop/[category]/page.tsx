@@ -1,34 +1,40 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ListingPage } from '@/components/listing/listing-page';
 import { getCategories } from '@/server/catalog';
 
-async function findCategory(slug: string) {
-  return (await getCategories()).find((c) => c.slug === slug);
-}
-
-export async function generateMetadata(props: PageProps<'/shop/[category]'>): Promise<Metadata> {
+export async function generateMetadata(
+  props: PageProps<'/shop/[category]'>,
+): Promise<Metadata> {
   const { category } = await props.params;
-  const c = await findCategory(category);
-  if (!c) return { title: 'Not found' };
+  const categories = await getCategories();
+  const cat = categories.find((c) => c.slug === category);
+  if (!cat) return { title: 'Category not found' };
   return {
-    title: c.slug === 'women' || c.slug === 'men' ? `${c.name}’s clothing` : c.slug === 'kids' ? 'Kids’ clothing' : c.name,
-    description: `${c.description} Delivered across Nigeria with pay on delivery.`,
-    alternates: { canonical: `/shop/${c.slug}` },
+    title: cat.name,
+    description:
+      cat.description ??
+      `Shop ${cat.name} at FOLSY — fresh styles, great prices.`,
+    alternates: { canonical: `/shop/${cat.slug}` },
   };
 }
 
 export default async function CategoryPage(props: PageProps<'/shop/[category]'>) {
   const [{ category }, sp] = await Promise.all([props.params, props.searchParams]);
-  const c = await findCategory(category);
-  if (!c) notFound();
+  const categories = await getCategories();
+  const cat = categories.find((c) => c.slug === category);
+  if (!cat) notFound();
+
   return (
     <ListingPage
-      title={c.name}
-      intro={c.description ?? undefined}
-      base={{ category: c.slug }}
+      title={cat.name}
+      intro={cat.description ?? undefined}
+      base={{ category: cat.slug }}
       searchParams={sp}
-      crumbs={[{ href: '/', label: 'Home' }, { href: '/shop', label: 'Shop' }]}
+      crumbs={[
+        { href: '/', label: 'Home' },
+        { href: '/shop', label: 'Shop' },
+      ]}
     />
   );
 }

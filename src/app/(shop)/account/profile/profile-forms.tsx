@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useRouter } from 'next/navigation';
 import { useActionState, useState } from 'react';
@@ -58,7 +58,7 @@ export function ProfileForms({ user, hasPassword, google }: { user: { name: stri
             </div>
           </form>
         ) : (
-          <p className="mt-3 text-sm text-ink-soft">You sign in with Google, so there’s no FOLSEY password to manage.</p>
+          <p className="mt-3 text-sm text-ink-soft">You sign in with Google, so there’s no FOLSY password to manage.</p>
         )}
         {google && hasPassword && <p className="mt-4 text-sm text-ink-soft">Google sign-in is also linked to this account.</p>}
       </section>

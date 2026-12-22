@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Image from 'next/image';
 import Link from 'next/link';
@@ -15,7 +15,7 @@ type Draft = Omit<ProductPayload, 'variants' | 'price' | 'compareAtPrice'> & { p
 const EMPTY: Draft = {
   name: '',
   slug: '',
-  brand: 'FOLSEY',
+  brand: 'FOLSY',
   categoryId: '',
   description: '',
   details: [],

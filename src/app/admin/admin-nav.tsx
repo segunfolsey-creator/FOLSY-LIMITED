@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, MessageSquareText, Package, ShoppingCart, TicketPercent, Users } from 'lucide-react';
+import { LayoutDashboard, MessageSquareText, Package, ShoppingCart, TicketPercent, Users, Truck } from 'lucide-react';
 import { cn } from '@/lib/format';
 
 const items = [
   ['/admin', 'Overview', LayoutDashboard],
   ['/admin/orders', 'Orders', ShoppingCart],
   ['/admin/products', 'Products', Package],
+  ['/admin/sourcing', 'Sourcing', Truck],
   ['/admin/customers', 'Customers', Users],
   ['/admin/coupons', 'Discounts', TicketPercent],
   ['/admin/reviews', 'Reviews', MessageSquareText],

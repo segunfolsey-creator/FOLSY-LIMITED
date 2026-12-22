@@ -16,8 +16,8 @@ type NavCategory = { slug: string; name: string };
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" className={cn('text-[1.45rem] leading-none font-extrabold font-wide tracking-tight', className)} aria-label="FOLSEY home">
-      FOLSEY
+    <Link href="/" className={cn('text-[1.45rem] leading-none font-extrabold font-wide tracking-tight', className)} aria-label="FOLSY home">
+      FOLSY
     </Link>
   );
 }
@@ -51,6 +51,7 @@ export function Header({ user, categories }: { user: NavUser; categories: NavCat
   const nav = [
     { href: '/shop?sort=newest', label: 'New in' },
     ...categories.map((c) => ({ href: `/shop/${c.slug}`, label: c.name })),
+    { href: '/services', label: 'Services' },
   ];
 
   return (

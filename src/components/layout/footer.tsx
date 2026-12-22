@@ -25,7 +25,7 @@ const columns = [
     ],
   },
   {
-    title: 'FOLSEY',
+    title: 'FOLSY',
     links: [
       ['About us', '/about'],
       ['Privacy policy', '/privacy'],
@@ -40,7 +40,7 @@ export function Footer() {
       <div className="danfo-stripe h-3.5" aria-hidden />
       <div className="container-x grid gap-12 py-14 lg:grid-cols-[1.3fr_2fr]">
         <div className="max-w-md">
-          <p className="text-3xl font-extrabold font-wide text-white">FOLSEY</p>
+          <p className="text-3xl font-extrabold font-wide text-white">FOLSY</p>
           <p className="mt-3 text-sm leading-relaxed">
             Clothing, shoes and accessories for women, men and kids. Shipped from Lagos to all 36 states and the FCT.
           </p>

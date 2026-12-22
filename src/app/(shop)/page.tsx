@@ -117,6 +117,41 @@ export default async function HomePage() {
         </ul>
       </section>
 
+      {/* Services Section */}
+      <section className="container-x mt-20" aria-labelledby="services-h">
+        <div className="rounded-xs bg-gradient-to-br from-adire to-adire/80 p-8 text-white lg:p-12">
+          <div className="mx-auto max-w-4xl text-center">
+            <h2 id="services-h" className="text-4xl font-extrabold font-wide">Beyond Fashion</h2>
+            <p className="mt-4 text-lg text-white/90">
+              FOLSY handles more than clothing. From electronics to vehicle imports, we source and supply across multiple industries.
+            </p>
+            <div className="mt-8 grid gap-4 text-left sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                { title: 'Electronics & Electricals', desc: 'Latest tech and electrical equipment' },
+                { title: 'General Merchandise', desc: 'Wide range of consumer goods' },
+                { title: 'Import & Export', desc: 'Global sourcing and logistics' },
+                { title: 'Vehicle Importation', desc: 'Cars and vehicles from verified dealers' },
+                { title: 'Contracts & Supplies', desc: 'Government and corporate procurement' },
+                { title: 'Custom Solutions', desc: 'Tailored sourcing for any need' },
+              ].map((service) => (
+                <div key={service.title} className="rounded-xs bg-white/10 p-4 backdrop-blur-sm">
+                  <h3 className="font-bold">{service.title}</h3>
+                  <p className="mt-1 text-sm text-white/80">{service.desc}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <ButtonLink href="/services" variant="light" size="lg">
+                View All Services
+              </ButtonLink>
+              <ButtonLink href="/services/request" variant="outline" size="lg" className="border-white bg-white/10 text-white hover:bg-white/20">
+                Request a Quote
+              </ButtonLink>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* New in */}
       <section className="container-x mt-20" aria-labelledby="new-h">
         <div className="mb-6 flex items-end justify-between gap-4">
