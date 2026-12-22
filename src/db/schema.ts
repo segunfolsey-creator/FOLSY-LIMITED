@@ -338,6 +338,56 @@ export const orderEvent = pgTable(
   (t) => [index('order_event_order_idx').on(t.orderId, t.createdAt)],
 );
 
+/* ─────────────────────────── Delivery Tracking ─────────────────────────── */
+
+export type DeliveryLocation = {
+  latitude: number;
+  longitude: number;
+  address: string;
+  timestamp: string;
+};
+
+export const deliveryTracking = pgTable(
+  'delivery_tracking',
+  {
+    id: id(),
+    orderId: text('order_id')
+      .notNull()
+      .references(() => order.id, { onDelete: 'cascade' })
+      .unique(),
+    trackingNumber: text('tracking_number').notNull().unique(),
+    courierName: text('courier_name'),
+    courierPhone: text('courier_phone'),
+    courierVehicle: text('courier_vehicle'),
+    currentLocation: jsonb('current_location').$type<DeliveryLocation>(),
+    estimatedDeliveryTime: timestamp('estimated_delivery_time', { withTimezone: true }),
+    actualDeliveryTime: timestamp('actual_delivery_time', { withTimezone: true }),
+    pickupLocation: jsonb('pickup_location').$type<DeliveryLocation>(),
+    dropoffLocation: jsonb('dropoff_location').$type<DeliveryLocation>(),
+    status: text('status').notNull().default('pending'), // pending, picked_up, in_transit, out_for_delivery, delivered, failed
+    notes: text('notes'),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('delivery_tracking_order_idx').on(t.orderId),
+    index('delivery_tracking_number_idx').on(t.trackingNumber),
+  ],
+);
+
+export const deliveryLocationHistory = pgTable(
+  'delivery_location_history',
+  {
+    id: id(),
+    trackingId: text('tracking_id')
+      .notNull()
+      .references(() => deliveryTracking.id, { onDelete: 'cascade' }),
+    location: jsonb('location').$type<DeliveryLocation>().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('delivery_location_history_tracking_idx').on(t.trackingId, t.createdAt)],
+);
+
 /* ──────────────────────────── Promotions ──────────────────────────── */
 
 export const couponType = pgEnum('coupon_type', ['percent', 'fixed', 'free_shipping']);
@@ -540,6 +590,7 @@ export const orderRelations = relations(order, ({ one, many }) => ({
   user: one(user, { fields: [order.userId], references: [user.id] }),
   items: many(orderItem),
   events: many(orderEvent),
+  deliveryTracking: one(deliveryTracking, { fields: [order.id], references: [deliveryTracking.orderId] }),
 }));
 
 export const orderItemRelations = relations(orderItem, ({ one }) => ({
@@ -576,6 +627,15 @@ export const sourcingMessageRelations = relations(sourcingMessage, ({ one }) => 
   user: one(user, { fields: [sourcingMessage.userId], references: [user.id] }),
 }));
 
+export const deliveryTrackingRelations = relations(deliveryTracking, ({ one, many }) => ({
+  order: one(order, { fields: [deliveryTracking.orderId], references: [order.id] }),
+  locationHistory: many(deliveryLocationHistory),
+}));
+
+export const deliveryLocationHistoryRelations = relations(deliveryLocationHistory, ({ one }) => ({
+  tracking: one(deliveryTracking, { fields: [deliveryLocationHistory.trackingId], references: [deliveryTracking.id] }),
+}));
+
 export type Product = typeof product.$inferSelect;
 export type ProductVariant = typeof productVariant.$inferSelect;
 export type Category = typeof category.$inferSelect;
@@ -589,3 +649,5 @@ export type SourcingQuote = typeof sourcingQuote.$inferSelect;
 export type SourcingMessage = typeof sourcingMessage.$inferSelect;
 export type ServiceCategory = (typeof serviceCategory.enumValues)[number];
 export type SourcingRequestStatus = (typeof sourcingRequestStatus.enumValues)[number];
+export type DeliveryTracking = typeof deliveryTracking.$inferSelect;
+export type DeliveryLocationHistory = typeof deliveryLocationHistory.$inferSelect;
