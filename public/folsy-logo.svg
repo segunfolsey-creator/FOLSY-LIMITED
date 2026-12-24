@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 140" width="520" height="140" role="img" aria-label="FOLSY Fashion & Lifestyle Logo">
+  <title>FOLSY - Fashion &amp; Lifestyle</title>
+  
+  <!-- Icon Group: Stylized Ribbon 'F' -->
+  <g transform="translate(20, 15)">
+    <!-- Lower dark stem -->
+    <path d="M 10,110 C 10,85 20,72 42,72 L 42,88 C 32,88 26,95 26,110 Z" fill="#0A1420"/>
+    <path d="M 10,110 L 10,80 C 10,60 22,50 45,50 L 75,50 C 75,68 62,78 44,78 L 28,78 C 18,78 10,92 10,110 Z" fill="#0D1B2A"/>
+    
+    <!-- Gold accent fold -->
+    <path d="M 10,72 C 10,52 24,42 48,42 L 62,42 C 56,50 44,54 32,54 C 20,54 12,60 10,72 Z" fill="#F5A623"/>
+    
+    <!-- Top ribbon wing -->
+    <path d="M 10,55 C 10,25 30,8 65,8 L 102,8 C 98,28 82,40 56,40 L 32,40 C 18,40 10,46 10,55 Z" fill="#0D1B2A"/>
+  </g>
+
+  <!-- Typography: Brand Name -->
+  <text x="148" y="80" 
+        font-family="'Inter', 'Montserrat', 'Helvetica Neue', Arial, sans-serif" 
+        font-size="68" 
+        font-weight="800" 
+        letter-spacing="4" 
+        fill="#0D1B2A">
+    FOLSY
+  </text>
+
+  <!-- Typography: Tagline -->
+  <text x="152" y="106" 
+        font-family="'Inter', 'Montserrat', 'Helvetica Neue', Arial, sans-serif" 
+        font-size="14" 
+        font-weight="500" 
+        letter-spacing="4.2" 
+        fill="#0D1B2A">
+    FASHION &amp; LIFESTYLE
+  </text>
+</svg>

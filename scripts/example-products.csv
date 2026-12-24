@@ -1,0 +1,9 @@
+name,description,brand,category,price,compareAtPrice,size,color,colorHex,sku,stock,imageUrl,details,tags
+Classic White T-Shirt,Premium cotton t-shirt with classic fit,FOLSY,mens-tops,15000,20000,S,White,#FFFFFF,WHT-TS-S,50,https://example.com/white-tee.jpg,100% Cotton|Machine Washable|Classic Fit,basic|casual|cotton
+Classic White T-Shirt,Premium cotton t-shirt with classic fit,FOLSY,mens-tops,15000,20000,M,White,#FFFFFF,WHT-TS-M,100,https://example.com/white-tee.jpg,100% Cotton|Machine Washable|Classic Fit,basic|casual|cotton
+Classic White T-Shirt,Premium cotton t-shirt with classic fit,FOLSY,mens-tops,15000,20000,L,White,#FFFFFF,WHT-TS-L,75,https://example.com/white-tee.jpg,100% Cotton|Machine Washable|Classic Fit,basic|casual|cotton
+Black Slim Jeans,Modern slim fit denim jeans,FOLSY,mens-bottoms,35000,45000,30,Black,#000000,BLK-JN-30,30,https://example.com/black-jeans.jpg,98% Cotton 2% Elastane|Slim Fit|Dark Wash,denim|slim|casual
+Black Slim Jeans,Modern slim fit denim jeans,FOLSY,mens-bottoms,35000,45000,32,Black,#000000,BLK-JN-32,50,https://example.com/black-jeans.jpg,98% Cotton 2% Elastane|Slim Fit|Dark Wash,denim|slim|casual
+Black Slim Jeans,Modern slim fit denim jeans,FOLSY,mens-bottoms,35000,45000,34,Black,#000000,BLK-JN-34,40,https://example.com/black-jeans.jpg,98% Cotton 2% Elastane|Slim Fit|Dark Wash,denim|slim|casual
+Blue Denim Jacket,Classic denim jacket with button closure,FOLSY,mens-jackets,55000,70000,M,Blue,#1E3A8A,BLU-JK-M,25,https://example.com/blue-jacket.jpg,100% Denim|Button Closure|Multiple Pockets,denim|jacket|casual
+Blue Denim Jacket,Classic denim jacket with button closure,FOLSY,mens-jackets,55000,70000,L,Blue,#1E3A8A,BLU-JK-L,30,https://example.com/blue-jacket.jpg,100% Denim|Button Closure|Multiple Pockets,denim|jacket|casual

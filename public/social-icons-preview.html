@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FOLSY Social Media Icons Preview</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+    
+    h1 {
+      text-align: center;
+      color: white;
+      margin-bottom: 10px;
+      font-size: 2.5rem;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+    
+    .subtitle {
+      text-align: center;
+      color: rgba(255,255,255,0.9);
+      margin-bottom: 50px;
+      font-size: 1.1rem;
+    }
+    
+    .section {
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    .section h2 {
+      color: #0D1B2A;
+      margin-bottom: 30px;
+      font-size: 1.8rem;
+      border-bottom: 3px solid #F5A623;
+      padding-bottom: 10px;
+    }
+    
+    .icons-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 30px;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .icon-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.3s ease;
+    }
+    
+    .icon-item:hover {
+      transform: translateY(-5px);
+    }
+    
+    .icon-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 70px;
+      height: 70px;
+      border-radius: 16px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    
+    .icon-wrapper svg {
+      transition: all 0.3s ease;
+    }
+    
+    .icon-item span {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #333;
+    }
+    
+    /* Platform-specific hover colors */
+    .instagram .icon-wrapper { background: #f0f0f0; }
+    .instagram .icon-wrapper:hover { background: linear-gradient(45deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%); }
+    .instagram .icon-wrapper:hover svg { color: white; }
+    
+    .facebook .icon-wrapper { background: #f0f0f0; }
+    .facebook .icon-wrapper:hover { background: #1877F2; }
+    .facebook .icon-wrapper:hover svg { color: white; }
+    
+    .twitter .icon-wrapper { background: #f0f0f0; }
+    .twitter .icon-wrapper:hover { background: #000000; }
+    .twitter .icon-wrapper:hover svg { color: white; }
+    
+    .whatsapp .icon-wrapper { background: #f0f0f0; }
+    .whatsapp .icon-wrapper:hover { background: #25D366; }
+    .whatsapp .icon-wrapper:hover svg { color: white; }
+    
+    .tiktok .icon-wrapper { background: #f0f0f0; }
+    .tiktok .icon-wrapper:hover { background: #000000; }
+    .tiktok .icon-wrapper:hover svg { color: white; }
+    
+    .pinterest .icon-wrapper { background: #f0f0f0; }
+    .pinterest .icon-wrapper:hover { background: #E60023; }
+    .pinterest .icon-wrapper:hover svg { color: white; }
+    
+    .youtube .icon-wrapper { background: #f0f0f0; }
+    .youtube .icon-wrapper:hover { background: #FF0000; }
+    .youtube .icon-wrapper:hover svg { color: white; }
+    
+    .demo-section {
+      background: #0D1B2A;
+      padding: 40px;
+      border-radius: 16px;
+      margin-top: 30px;
+    }
+    
+    .demo-section h3 {
+      color: white;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+    }
+    
+    .demo-bar {
+      background: rgba(255,255,255,0.1);
+      padding: 20px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      gap: 25px;
+      flex-wrap: wrap;
+    }
+    
+    .demo-bar a {
+      color: rgba(255,255,255,0.7);
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 50px;
+      height: 50px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.05);
+    }
+    
+    .demo-bar a:hover {
+      transform: scale(1.1);
+    }
+    
+    .info-box {
+      background: #fff9f0;
+      border-left: 4px solid #F5A623;
+      padding: 20px;
+      border-radius: 8px;
+      margin-top: 30px;
+    }
+    
+    .info-box h4 {
+      color: #0D1B2A;
+      margin-bottom: 10px;
+      font-size: 1.2rem;
+    }
+    
+    .info-box p {
+      color: #666;
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+    
+    .info-box code {
+      background: rgba(0,0,0,0.05);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      color: #d63384;
+    }
+    
+    @media (max-width: 768px) {
+      h1 { font-size: 2rem; }
+      .section { padding: 25px; }
+      .icon-wrapper { width: 60px; height: 60px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📱 FOLSY Social Media Icons</h1>
+    <p class="subtitle">Official brand icons with hover effects</p>
+    
+    <div class="section">
+      <h2>All Social Media Platforms</h2>
+      
+      <div class="icons-row">
+        <!-- Instagram -->
+        <div class="icon-item instagram">
+          <div class="icon-wrapper">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="2" width="20" height="20" rx="5" stroke="currentColor" stroke-width="2"/>
+              <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/>
+              <circle cx="17.5" cy="6.5" r="1.5" fill="currentColor"/>
+            </svg>
+          </div>
+          <span>Instagram</span>
+        </div>
+        
+        <!-- Facebook -->
+        <div class="icon-item facebook">
+          <div class="icon-wrapper">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+            </svg>
+          </div>
+          <span>Facebook</span>
+        </div>
+        
+        <!-- Twitter/X -->
+        <div class="icon-item twitter">
+          <div class="icon-wrapper">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+            </svg>
+          </div>
+          <span>Twitter/X</span>
+        </div>
+        
+        <!-- WhatsApp -->
+        <div class="icon-item whatsapp">
+          <div class="icon-wrapper">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+            </svg>
+          </div>
+          <span>WhatsApp</span>
+        </div>
+        
+        <!-- TikTok -->
+        <div class="icon-item tiktok">
+          <div class="icon-wrapper">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+            </svg>
+          </div>
+          <span>TikTok</span>
+        </div>
+        
+        <!-- Pinterest -->
+        <div class="icon-item pinterest">
+          <div class="icon-wrapper">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0C5.373 0 0 5.372 0 12c0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.218-.937 1.407-5.965 1.407-5.965s-.359-.719-.359-1.782c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738.098.119.112.224.083.345l-.333 1.36c-.053.22-.174.267-.402.161-1.499-.698-2.436-2.889-2.436-4.649 0-3.785 2.75-7.262 7.929-7.262 4.163 0 7.398 2.967 7.398 6.931 0 4.136-2.607 7.464-6.227 7.464-1.216 0-2.359-.631-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24 12 24c6.627 0 12-5.373 12-12 0-6.628-5.373-12-12-12z"/>
+            </svg>
+          </div>
+          <span>Pinterest</span>
+        </div>
+        
+        <!-- YouTube -->
+        <div class="icon-item youtube">
+          <div class="icon-wrapper">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+            </svg>
+          </div>
+          <span>YouTube</span>
+        </div>
+      </div>
+    </div>
+    
+    <div class="demo-section">
+      <h3>🎨 How They Look on Your Website</h3>
+      <div class="demo-bar">
+        <a href="#" title="Instagram">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <rect x="2" y="2" width="20" height="20" rx="5" stroke-width="2"/>
+            <circle cx="12" cy="12" r="4" stroke-width="2"/>
+            <circle cx="17.5" cy="6.5" r="1.5" fill="currentColor"/>
+          </svg>
+        </a>
+        <a href="#" title="Facebook">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+          </svg>
+        </a>
+        <a href="#" title="Twitter">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+        </a>
+        <a href="#" title="WhatsApp">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+          </svg>
+        </a>
+        <a href="#" title="TikTok">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+    
+    <div class="info-box">
+      <h4>✅ What's Included</h4>
+      <p><strong>7 Official Social Media Icons:</strong></p>
+      <p>✨ Instagram gradient effect on hover</p>
+      <p>✨ Facebook blue (#1877F2)</p>
+      <p>✨ Twitter/X black theme</p>
+      <p>✨ WhatsApp green (#25D366)</p>
+      <p>✨ TikTok black</p>
+      <p>✨ Pinterest red (#E60023)</p>
+      <p>✨ YouTube red (#FF0000)</p>
+      <br>
+      <p><strong>Component Location:</strong> <code>src/components/layout/social-links.tsx</code></p>
+      <p><strong>Usage:</strong> Import and use <code>&lt;SocialLinks /&gt;</code> anywhere in your site</p>
+    </div>
+    
+    <div style="margin-top: 30px; text-align: center; color: white;">
+      <p>✨ FOLSY - Fashion & Lifestyle</p>
+      <p style="margin-top: 5px; opacity: 0.8;">© 2026 FOLSEY LIMITED</p>
+    </div>
+  </div>
+</body>
+</html>

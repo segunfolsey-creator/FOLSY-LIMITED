@@ -1,23 +1,77 @@
-# dependencies
-node_modules/
+# Dependencies
+node_modules
+/.pnp
+.pnp.js
 
-# next.js
-.next/
-out/
-next-env.d.ts
-*.tsbuildinfo
+# Testing
+/coverage
 
-# env
+# Next.js
+/.next/
+/out/
+.next
+
+# Production
+/build
+dist
+
+# Environment variables
 .env
-.env.local
-.env.*.local
+.env*.local
+.env.development
+.env.test
 .env.production
 
-# local dev database (PGlite)
-.data/
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# logs / OS
-*.log
+# Local development
 .DS_Store
+*.pem
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Database
+.data/
+*.db
+*.db-journal
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
 Thumbs.db
-.neon
+
+# Logs
+logs
+*.log
+
+# Temporary files
+*.tmp
+.cache
+
+# Claude/AI tools
+.claude/
+
+# Agent working directories
+.agents/
+.worktrees/
+
+# Neon database temporary files
+.neon/
+
+# Documentation (keep in repo but ignore temp docs)
+*COMPLETE.md
+*_TESTING.md
+update-admin-name.ts

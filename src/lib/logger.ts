@@ -1,34 +1,23 @@
-import pino from 'pino';
-import { randomBytes } from 'crypto';
-
 const isDev = process.env.NODE_ENV === 'development';
 
-export const logger = pino({
-  level: isDev ? 'debug' : 'info',
-  ...(isDev && {
-    transport: {
-      target: 'pino-pretty',
-      options: {
-        colorize: true,
-      },
-    },
-  }),
-  redact: {
-    paths: [
-      'password',
-      'token',
-      'accessToken',
-      'refreshToken',
-      'secret',
-      'authorization',
-      'cookie',
-      'email',
-      'phone',
-      'address',
-    ],
-    remove: true,
+/**
+ * Simple edge-compatible logger for use in middleware and edge runtime.
+ * For Node.js runtime (API routes), consider using pino or winston.
+ */
+export const logger = {
+  info: (data: any, msg?: string) => {
+    console.log(msg || 'INFO', data);
   },
-});
+  warn: (data: any, msg?: string) => {
+    console.warn(msg || 'WARN', data);
+  },
+  error: (data: any, msg?: string) => {
+    console.error(msg || 'ERROR', data);
+  },
+  debug: (data: any, msg?: string) => {
+    if (isDev) console.debug(msg || 'DEBUG', data);
+  },
+};
 
 /**
  * Enhanced error sanitization with error codes for correlation.
@@ -42,8 +31,8 @@ export function sanitizeError(error: unknown, context?: string): {
   message: string;
   code: string;
 } {
-  // Generate unique error ID for correlation
-  const errorId = randomBytes(4).toString('hex');
+  // Generate unique error ID for correlation (edge-compatible)
+  const errorId = Date.now().toString(36) + Math.random().toString(36).substring(2, 9);
   
   if (error instanceof Error) {
     // Log full error server-side with correlation ID

@@ -144,7 +144,7 @@ async function main() {
   const adminPassword = process.env.ADMIN_PASSWORD;
   if (adminEmail && adminPassword) {
     console.log(`→ Ensuring admin account ${adminEmail}`);
-    await ensureUser('Segun Oluwole', adminEmail.toLowerCase(), 'admin', adminPassword);
+    await ensureUser('Simon', adminEmail.toLowerCase(), 'admin', adminPassword);
   } else {
     console.log('  (Set ADMIN_EMAIL and ADMIN_PASSWORD to create an admin account.)');
   }

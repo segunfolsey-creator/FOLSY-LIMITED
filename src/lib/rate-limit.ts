@@ -1,103 +1,51 @@
-import { Ratelimit } from '@upstash/ratelimit';
-import { Redis } from '@upstash/redis';
-import { logger } from './logger';
-
 /**
- * In-memory fallback rate limiter for when Redis is unavailable.
- * Uses sliding window algorithm with automatic cleanup of expired entries.
- * Not recommended for multi-instance production deployments.
+ * Edge-compatible in-memory rate limiter for middleware.
+ * Uses sliding window algorithm with automatic cleanup.
+ * 
+ * Note: This is a simple in-memory implementation suitable for single-instance
+ * or development use. For production multi-instance deployments, consider using
+ * Upstash Redis rate limiting in API routes instead of middleware.
  */
 class MemoryRateLimiter {
-  private limits = new Map<string, { count: number; reset: number; requests: number[] }>();
-  private cleanupInterval: NodeJS.Timeout;
+  private limits = new Map<string, { requests: number[] }>();
 
-  constructor(private max: number, private windowMs: number) {
-    // Cleanup expired entries every minute
-    this.cleanupInterval = setInterval(() => this.cleanup(), 60000);
-  }
+  constructor(private max: number, private windowMs: number) {}
 
   async limit(key: string): Promise<{ success: boolean; limit: number; remaining: number; reset: number }> {
     const now = Date.now();
-    const entry = this.limits.get(key);
+    const entry = this.limits.get(key) || { requests: [] };
 
-    // Sliding window implementation
-    if (!entry) {
-      this.limits.set(key, { 
-        count: 1, 
-        reset: now + this.windowMs,
-        requests: [now]
-      });
-      return { success: true, limit: this.max, remaining: this.max - 1, reset: now + this.windowMs };
-    }
-
-    // Remove requests outside current window
+    // Remove requests outside current window (sliding window)
     entry.requests = entry.requests.filter(time => now - time < this.windowMs);
-    entry.count = entry.requests.length;
 
-    if (entry.count >= this.max) {
+    // Check if limit exceeded
+    if (entry.requests.length >= this.max) {
+      const oldestRequest = Math.min(...entry.requests);
       return { 
         success: false, 
         limit: this.max, 
         remaining: 0,
-        reset: Math.min(...entry.requests) + this.windowMs
+        reset: oldestRequest + this.windowMs
       };
     }
 
+    // Add current request
     entry.requests.push(now);
-    entry.count++;
-    entry.reset = now + this.windowMs;
+    this.limits.set(key, entry);
 
     return { 
       success: true, 
       limit: this.max, 
-      remaining: this.max - entry.count,
-      reset: entry.reset
+      remaining: this.max - entry.requests.length,
+      reset: now + this.windowMs
     };
   }
-
-  private cleanup() {
-    const now = Date.now();
-    for (const [key, entry] of this.limits.entries()) {
-      if (now > entry.reset) {
-        this.limits.delete(key);
-      }
-    }
-  }
-
-  destroy() {
-    clearInterval(this.cleanupInterval);
-  }
 }
 
-// Fallback to memory-based rate limiting if Redis not configured
-const redis = process.env.UPSTASH_REDIS_REST_URL
-  ? new Redis({
-      url: process.env.UPSTASH_REDIS_REST_URL,
-      token: process.env.UPSTASH_REDIS_REST_TOKEN!,
-    })
-  : undefined;
-
-// Log warning if Redis not configured
-if (!redis && process.env.NODE_ENV === 'production') {
-  logger.warn('Redis not configured - using in-memory rate limiting. Not recommended for multi-instance production deployments.');
-}
-
+// Simple in-memory rate limiters for edge runtime (middleware)
 export const rateLimiters = {
-  api: redis
-    ? new Ratelimit({
-        redis,
-        limiter: Ratelimit.slidingWindow(100, '1 m'),
-        analytics: true,
-      })
-    : new MemoryRateLimiter(100, 60000),
-  
-  apiStrict: redis
-    ? new Ratelimit({
-        redis,
-        limiter: Ratelimit.slidingWindow(10, '1 m'),
-        analytics: true,
-      })
-    : new MemoryRateLimiter(10, 60000),
+  api: new MemoryRateLimiter(100, 60000), // 100 requests per minute
+  apiStrict: new MemoryRateLimiter(10, 60000), // 10 requests per minute for auth/admin
 };
 
 export function getClientIdentifier(request: Request): string {
