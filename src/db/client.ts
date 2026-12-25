@@ -1,8 +1,5 @@
 import { Pool } from '@neondatabase/serverless';
-import { PGlite } from '@electric-sql/pglite';
-import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
 import { drizzle as drizzleNeon, type NeonDatabase } from 'drizzle-orm/neon-serverless';
-import { drizzle as drizzlePglite } from 'drizzle-orm/pglite';
 import fs from 'node:fs';
 import path from 'node:path';
 import * as schema from './schema';
@@ -29,23 +26,38 @@ export function createDb(): Database {
     );
   }
 
-  // PGlite is a single-process database. `next build` runs several workers, so it must never open it.
   if (process.env.NEXT_PHASE === 'phase-production-build') {
     throw new Error('The local development database cannot be used during `next build`. Set DATABASE_URL to build.');
   }
-  fs.mkdirSync(LOCAL_DB_DIR, { recursive: true });
-  acquireLocalDbLock();
-  const client = new PGlite(LOCAL_DB_DIR, { extensions: { pg_trgm } });
-  // Both drivers expose the same Postgres query-builder API; only the type differs.
-  return drizzlePglite({ client, schema }) as unknown as Database;
+
+  // PGlite is an optional local-dev dependency. It is not installed in production.
+  // Using a module path stored in a variable prevents bundlers from statically tracing the import.
+  const pglitePkg = '@electric-sql/pglite';
+  const pgliteContrib = '@electric-sql/pglite/contrib/pg_trgm';
+  const drizzlePglitePkg = 'drizzle-orm/pglite';
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { PGlite } = require(pglitePkg) as typeof import('@electric-sql/pglite');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { pg_trgm } = require(pgliteContrib) as typeof import('@electric-sql/pglite/contrib/pg_trgm');
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { drizzle: drizzlePglite } = require(drizzlePglitePkg) as typeof import('drizzle-orm/pglite');
+
+    fs.mkdirSync(LOCAL_DB_DIR, { recursive: true });
+    acquireLocalDbLock();
+    const client = new PGlite(LOCAL_DB_DIR, { extensions: { pg_trgm } });
+    return drizzlePglite({ client, schema }) as unknown as Database;
+  } catch {
+    throw new Error(
+      'PGlite is not installed. Run: npm install --save-optional @electric-sql/pglite\n' +
+      'Or set DATABASE_URL to use Neon Postgres instead.',
+    );
+  }
 }
 
 const LOCK_FILE = path.join(process.cwd(), '.data', 'pglite.lock');
 
-/**
- * Two processes writing the same PGlite folder corrupt it, so take a simple pid lock.
- * A lock left by a process that is no longer running is taken over.
- */
 function acquireLocalDbLock() {
   try {
     const holder = Number(fs.readFileSync(LOCK_FILE, 'utf8'));
