@@ -16,10 +16,13 @@ const csp = [
 ].join('; ');
 
 const nextConfig: NextConfig = {
+  // Disable Turbopack for production builds — use Webpack instead
+  // Turbopack has issues resolving @tailwindcss/postcss on Vercel
+  experimental: {
+    turbo: undefined,
+  },
   // PGlite (the zero-setup local database) ships WASM files and must not be bundled.
   serverExternalPackages: ['@electric-sql/pglite'],
-  // Pin the workspace root: a stray package-lock.json higher up in Downloads would otherwise be picked.
-  turbopack: { root: process.cwd() },
   poweredByHeader: false,
   images: {
     formats: ['image/avif', 'image/webp'],
