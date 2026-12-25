@@ -1,5 +1,18 @@
 # Dependencies
 node_modules
+
+# Credentials / deployment notes (never commit these)
+DEPLOYMENT-CREDENTIALS.md
+VERCEL-ENV-READY.txt
+VERCEL-ENV-VARIABLES.txt
+VERCEL-ENV-EXACT-CASING.txt
+.env.vercel.paste
+import.env
+START-HERE.md
+MASTER-DEPLOYMENT-CHECKLIST.md
+GITHUB-SETUP.md
+WHOGOHOST-DNS-SETUP.md
+
 /.pnp
 .pnp.js
 
