@@ -1,7 +1,6 @@
 {
   "version": 2,
   "framework": "nextjs",
-  "buildCommand": "next build --no-turbo",
   "outputDirectory": ".next",
   "installCommand": "npm install",
   "build": {
