@@ -21,15 +21,15 @@ export default async function AccountPage() {
 
   return (
     <div className="space-y-12">
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xs bg-line sm:grid-cols-3">
+      <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-xs bg-line">
         {[
           ['On the way', active, '/account/orders'],
           ['Saved items', wishlist.length, '/wishlist'],
           ['Addresses', '', '/account/addresses'],
         ].map(([label, value, href]) => (
-          <Link key={String(label)} href={String(href)} className="bg-paper p-5 hover:bg-mist">
-            <dt className="text-sm text-ink-soft">{label}</dt>
-            <dd className="mt-1 text-2xl font-bold tabular">{value === '' ? 'Manage' : value}</dd>
+          <Link key={String(label)} href={String(href)} className="bg-paper p-4 sm:p-5 hover:bg-mist">
+            <dt className="text-xs sm:text-sm text-ink-soft truncate">{label}</dt>
+            <dd className="mt-1 text-xl sm:text-2xl font-bold tabular">{value === '' ? 'Manage' : value}</dd>
           </Link>
         ))}
       </dl>
