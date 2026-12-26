@@ -226,7 +226,7 @@ export default async function AnalyticsPage() {
 
       {/* Live feed */}
       <section>
-        <AnalyticsLiveFeed events={recentEvents} />
+        <AnalyticsLiveFeed events={recentEvents.map((e) => ({ ...e, createdAt: e.createdAt.toISOString() }))} />
       </section>
     </div>
   );

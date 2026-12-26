@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/format';
 
@@ -15,7 +15,6 @@ const links = [
 
 export function AccountNav({ admin }: { admin: boolean }) {
   const pathname = usePathname();
-  const router = useRouter();
   return (
     <nav aria-label="Account">
       <ul className="scrollbar-none -mx-4 flex flex-wrap gap-1 px-4 lg:mx-0 lg:flex-col lg:px-0">
@@ -39,8 +38,7 @@ export function AccountNav({ admin }: { admin: boolean }) {
           <button
             onClick={async () => {
               await authClient.signOut();
-              router.push('/');
-              router.refresh();
+              window.location.href = '/';
             }}
             className="block w-full rounded-sm px-3 py-2 text-left text-sm font-medium whitespace-nowrap text-ink-soft hover:bg-mist"
           >

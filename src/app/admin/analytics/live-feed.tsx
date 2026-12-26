@@ -11,7 +11,7 @@ type Event = {
   country: string | null;
   city: string | null;
   sessionId: string;
-  createdAt: Date;
+  createdAt: string;
   metadata: unknown;
 };
 
@@ -47,7 +47,7 @@ export function AnalyticsLiveFeed({ events }: { events: Event[] }) {
                 <td className="px-4 py-2.5">{[e.country, e.city].filter(Boolean).join(', ') || '—'}</td>
                 <td className="px-4 py-2.5 font-mono text-xs text-ink-faint">{e.sessionId.slice(0, 8)}&hellip;</td>
                 <td className="px-4 py-2.5 text-right tabular text-xs text-ink-soft">
-                  {new Date(e.createdAt).toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                  {new Date(e.createdAt).toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit', second: '2-digit' as const })}
                 </td>
               </tr>
             ))}
