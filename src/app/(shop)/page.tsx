@@ -27,7 +27,7 @@ export default async function HomePage() {
     '@type': 'Organization',
     name: 'FOLSY',
     url: 'https://folsylimited.com',
-    logo: 'https://folsylimited.com/og-image.png',
+    logo: 'https://folsylimited.com/opengraph-image',
     sameAs: [
       'https://www.instagram.com/folsylimited',
       'https://x.com/toluraymon12193',

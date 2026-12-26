@@ -31,7 +31,6 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     locale: 'en_NG',
     url: siteConfig.url,
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: "FOLSY — Nigeria's Online Fashion Store" }],
   },
   twitter: { card: 'summary_large_image', site: '@toluraymon12193', creator: '@toluraymon12193' },
   formatDetection: { telephone: false },
