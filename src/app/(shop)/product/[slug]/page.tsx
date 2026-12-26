@@ -15,6 +15,7 @@ import {
   getProductReviews,
   getRelatedProducts,
 } from '@/server/catalog';
+import { captureEvent } from '@/lib/posthog';
 
 export async function generateMetadata(
   props: PageProps<'/product/[slug]'>,
@@ -43,6 +44,13 @@ export default async function ProductPage(props: PageProps<'/product/[slug]'>) {
     body: JSON.stringify({ eventType: 'product_view', path: '/product/' + slug, productId: p.id }),
     headers: { 'Content-Type': 'application/json' },
     cache: 'no-store',
+  }).catch(() => {});
+
+  // PostHog product_viewed event
+  void captureEvent(session?.user.id ?? 'anonymous', 'product_viewed', {
+    product_name: p.name,
+    slug,
+    price: p.price,
   }).catch(() => {});
 
   const [{ reviews, distribution, fit }, related] = await Promise.all([

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Archivo } from 'next/font/google';
 import { Toaster } from 'sonner';
 import { siteConfig } from '@/lib/config';
+import { PostHogProvider } from '@/components/posthog-provider';
 import './globals.css';
 
 const archivo = Archivo({
@@ -61,7 +62,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="sr-only z-[60] rounded-sm bg-ink px-4 py-2 text-paper focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
           Skip to content
         </a>
-        {children}
+        <PostHogProvider>
+          {children}
+        </PostHogProvider>
         <Toaster position="bottom-center" toastOptions={{ classNames: { toast: '!rounded-sm !font-sans !border-line !shadow-pop', actionButton: '!bg-ink !text-paper' } }} />
       </body>
     </html>

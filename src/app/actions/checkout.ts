@@ -12,6 +12,7 @@ import { getSession } from '@/lib/session';
 import { NIGERIAN_STATES } from '@/lib/shipping';
 import { buildCartView, getCartId } from '@/server/cart';
 import { sendConfirmation } from '@/server/orders';
+import { captureEvent } from '@/lib/posthog';
 
 const phone = z
   .string()
@@ -167,6 +168,12 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
       metadata: { total: totals.total },
     });
   } catch { /* analytics must not affect order flow */ }
+
+  // PostHog order_placed event
+  void captureEvent(session?.user.id ?? created.id, 'order_placed', {
+    order_total: totals.total,
+    items_count: lines.reduce((s, l) => s + l.quantity, 0),
+  }).catch(() => {});
 
   if (d.paymentMethod === 'flutterwave') {    let link: string;
     try {
