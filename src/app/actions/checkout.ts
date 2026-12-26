@@ -189,18 +189,22 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
 }
 
 /** Starts (or restarts) online payment for an unpaid order the viewer can access. */
-export async function retryPayment(number: string, token: string) {
+export async function retryPayment(number: string, token: string): Promise<{ error?: string; link?: string }> {
   const o = await db.query.order.findFirst({ where: eq(order.number, number) });
   if (!o || o.accessToken !== token || o.paymentStatus === 'paid' || o.status === 'cancelled' || !features.flutterwave) {
-    return { error: 'This order can’t be paid online.' };
+    return { error: 'This order can\u2019t be paid online.' };
   }
-  const link = await createPaymentLink({
-    // Flutterwave references must be unique per attempt; the order number is the prefix.
-    txRef: `${o.number}_${Date.now().toString(36)}`,
-    amount: o.total,
-    redirectUrl: `${siteConfig.url}/api/payments/flutterwave/callback`,
-    customer: { email: o.email, name: o.shippingAddress.fullName, phone: o.shippingAddress.phone },
-    title: siteConfig.name,
-  });
-  redirect(link);
+  try {
+    const link = await createPaymentLink({
+      txRef: `${o.number}_${Date.now().toString(36)}`,
+      amount: o.total,
+      redirectUrl: `${siteConfig.url}/api/payments/flutterwave/callback`,
+      customer: { email: o.email, name: o.shippingAddress.fullName, phone: o.shippingAddress.phone },
+      title: siteConfig.name,
+    });
+    return { link };
+  } catch (err) {
+    console.error('[retryPayment]', err);
+    return { error: 'Could not create payment link. Please try again.' };
+  }
 }

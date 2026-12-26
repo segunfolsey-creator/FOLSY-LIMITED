@@ -4,14 +4,12 @@ import { db } from '@/db';
 import { order } from '@/db/schema';
 import { verifyTransaction } from '@/lib/flutterwave';
 import { cancelOrder, markOrderPaid } from '@/server/orders';
-import { validateOrigin } from '@/lib/csrf';
 
 /** Customer returns here from Flutterwave's hosted checkout. */
 export async function GET(req: NextRequest) {
-  // CSRF protection: validate origin for this state-changing callback
-  if (!validateOrigin(req)) {
-    return NextResponse.json({ error: 'Invalid origin' }, { status: 403 });
-  }
+  // Note: no CSRF check here — this is a GET redirect from Flutterwave's servers,
+  // which will not carry our origin/referer. The tx_ref + server-side verification
+  // against Flutterwave's API is the security mechanism instead.
 
   const sp = req.nextUrl.searchParams;
   const txRef = sp.get('tx_ref') ?? '';
