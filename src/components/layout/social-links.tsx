@@ -7,9 +7,9 @@ import Link from 'next/link';
 
 // Update these with your actual social media handles once created
 const SOCIAL_LINKS = {
-  instagram: 'https://instagram.com/folsy',
+  instagram: 'https://www.instagram.com/folsylimited',
   facebook: 'https://facebook.com/folsy',
-  twitter: 'https://twitter.com/folsy',
+  twitter: 'https://x.com/toluraymon12193',
   whatsapp: 'https://wa.me/2348XXXXXXXXX', // Replace with your WhatsApp Business number
   tiktok: 'https://www.tiktok.com/@segunoluwole37',
   pinterest: 'https://pinterest.com/folsy',
