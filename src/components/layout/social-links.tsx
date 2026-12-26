@@ -87,8 +87,8 @@ export function SocialLinks({ className = '', size = 24, showLabels = false }: S
         {showLabels && <span className="text-sm">Instagram</span>}
       </Link>
 
-      {/* Facebook */}
-      <Link
+      {/* Facebook - currently inactive */}
+      {/* <Link
         href={SOCIAL_LINKS.facebook}
         target="_blank"
         rel="noopener noreferrer"
@@ -97,7 +97,7 @@ export function SocialLinks({ className = '', size = 24, showLabels = false }: S
       >
         <FacebookIcon size={size} />
         {showLabels && <span className="text-sm">Facebook</span>}
-      </Link>
+      </Link> */}
 
       {/* Twitter/X */}
       <Link
