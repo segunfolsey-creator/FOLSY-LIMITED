@@ -11,7 +11,7 @@ const SOCIAL_LINKS = {
   facebook: 'https://facebook.com/folsy',
   twitter: 'https://twitter.com/folsy',
   whatsapp: 'https://wa.me/2348XXXXXXXXX', // Replace with your WhatsApp Business number
-  tiktok: 'https://tiktok.com/@folsy',
+  tiktok: 'https://www.tiktok.com/@segunoluwole37',
   pinterest: 'https://pinterest.com/folsy',
   youtube: 'https://youtube.com/@folsy',
 };
