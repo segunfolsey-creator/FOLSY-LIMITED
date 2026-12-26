@@ -195,7 +195,7 @@ export function PurchasePanel({
               : <b>{deliveryEstimate('standard', state)}</b>
             </p>
             <p className="mt-1 text-ink-soft">
-              Pay on delivery available.
+              Payment required before delivery.
             </p>
           </div>
         </div>

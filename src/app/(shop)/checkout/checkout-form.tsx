@@ -38,7 +38,7 @@ export function CheckoutForm({
   const [method, setMethod] = useState<DeliveryMethod>('standard');
   const [email, setEmail] = useState('');
   const [note, setNote] = useState('');
-  const [payment, setPayment] = useState<'pay_on_delivery' | 'flutterwave'>(onlinePayment ? 'flutterwave' : 'pay_on_delivery');
+  const [payment, setPayment] = useState<'flutterwave'>('flutterwave');
   const err = state?.fieldErrors ?? {};
 
   const pick = (a: SavedAddress | null) => {
@@ -160,9 +160,8 @@ export function CheckoutForm({
           <h2 id="co-pay" className={heading}><span className={step}>4</span> Payment</h2>
           <div className="space-y-2" role="radiogroup" aria-labelledby="co-pay">
             {onlinePayment && (
-              <PayOption id="flutterwave" checked={payment === 'flutterwave'} onChange={setPayment} icon={CreditCard} title="Card, bank transfer or USSD" body="You’ll pay securely on Flutterwave’s page, then come straight back here." />
+              <PayOption id="flutterwave" checked={payment === 'flutterwave'} onChange={setPayment} icon={CreditCard} title="Card, bank transfer or USSD" body="You'll pay securely on Flutterwave's page, then come straight back here." />
             )}
-            <PayOption id="pay_on_delivery" checked={payment === 'pay_on_delivery'} onChange={setPayment} icon={HandCoins} title="Pay on delivery" body="Pay the rider by transfer, card or cash when your order arrives." />
           </div>
           {err.paymentMethod && <p className="mt-2 text-sm text-sale">{err.paymentMethod}</p>}
         </section>
@@ -214,9 +213,9 @@ function PayOption({
   title,
   body,
 }: {
-  id: 'pay_on_delivery' | 'flutterwave';
+  id: 'flutterwave';
   checked: boolean;
-  onChange: (v: 'pay_on_delivery' | 'flutterwave') => void;
+  onChange: (v: 'flutterwave') => void;
   icon: typeof CreditCard;
   title: string;
   body: string;

@@ -22,7 +22,7 @@ export default function HelpPage() {
       <p>Delivery is calculated at checkout based on your location and chosen delivery method. You can <Link href="/track">track any order</Link> with its number.</p>
 
       <h2 id="payment">Payment</h2>
-      <p>Pay online by card, bank transfer or USSD through Flutterwave, or choose <strong>pay on delivery</strong> and pay the rider by transfer, card or cash. Online payments are confirmed with Flutterwave before your order is packed.</p>
+      <p>Pay online by card, bank transfer or USSD through Flutterwave. Payment is required before your order is packed and dispatched.</p>
 
       <h2 id="returns">Returns and exchanges</h2>
       <ul>

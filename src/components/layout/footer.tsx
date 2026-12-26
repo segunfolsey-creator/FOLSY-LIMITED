@@ -109,7 +109,7 @@ export function Footer() {
           {/* Copyright and Payment Info */}
           <div className="flex flex-col gap-3 border-t border-white/10 pt-4 text-xs sm:flex-row sm:items-center sm:justify-between">
             <p>© {new Date().getFullYear()} {siteConfig.legalName}, Lagos, Nigeria. All rights reserved.</p>
-            <p>We accept Pay on delivery, Visa, Mastercard, Verve, bank transfer and USSD.</p>
+            <p>We accept Visa, Mastercard, Verve, bank transfer and USSD. Payment required before delivery.</p>
           </div>
         </div>
       </div>

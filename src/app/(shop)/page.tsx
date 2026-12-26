@@ -211,7 +211,7 @@ export default async function HomePage() {
       <section className="container-x mt-20" aria-label="Why shop with us">
         <ul className="grid gap-px overflow-hidden rounded-xs bg-line sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { icon: Wallet, title: 'Pay on delivery', body: 'Pay the rider by transfer, card or cash. No upfront payment needed.' },
+            { icon: Wallet, title: 'Secure payment', body: 'Pay by card, bank transfer or USSD. Payment required before delivery.' },
             { icon: Truck, title: 'Next-day in Lagos', body: 'Order by 2 pm. Everywhere else in Nigeria in 2–5 working days.' },
             { icon: RotateCcw, title: '14-day returns', body: 'Changed your mind? Book a free pickup from your account.' },
             { icon: ShieldCheck, title: 'Secure checkout', body: 'Card, bank transfer and USSD payments, processed by Flutterwave.' },

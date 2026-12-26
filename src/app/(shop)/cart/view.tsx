@@ -40,7 +40,7 @@ export function CartPageView() {
                 <div className="flex justify-between border-t border-line pt-3 text-base font-bold"><dt>Total</dt><dd>{formatNaira(cart.subtotal - discount)}</dd></div>
               </dl>
               <ButtonLink href="/checkout" size="lg" className="w-full">Checkout</ButtonLink>
-              <p className="flex items-center justify-center gap-1.5 text-xs text-ink-soft"><Lock className="size-3.5" /> Secure checkout. Pay on delivery available.</p>
+              <p className="flex items-center justify-center gap-1.5 text-xs text-ink-soft"><Lock className="size-3.5" /> Secure checkout. Payment required before delivery.</p>
             </aside>
           </div>
         )}
