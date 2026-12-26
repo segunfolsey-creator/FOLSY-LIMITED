@@ -12,9 +12,16 @@ export function RetryPaymentButton({ number, token }: { number: string; token: s
       loading={busy}
       onClick={async () => {
         setBusy(true);
-        const res = await retryPayment(number, token);
-        if (res?.error) {
-          toast.error(res.error);
+        try {
+          const res = await retryPayment(number, token);
+          if (res?.error) {
+            toast.error(res.error);
+            setBusy(false);
+          } else if ('link' in res && res.link) {
+            window.location.href = res.link as string;
+          }
+        } catch {
+          toast.error('Something went wrong. Please try again.');
           setBusy(false);
         }
       }}
