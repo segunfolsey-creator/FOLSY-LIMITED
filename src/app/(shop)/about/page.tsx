@@ -5,7 +5,7 @@ import { SocialMediaSection } from '@/components/layout/social-links';
 
 export const metadata: Metadata = { 
   title: 'About us', 
-  description: 'FOLSEY LIMITED (RC XXXXXX) - A registered Nigerian fashion company shipping clothing, shoes and accessories to every state in Nigeria.' 
+  description: 'FOLSY LIMITED (RC XXXXXX) - A registered Nigerian company selling fashion, electricals and general merchandise with delivery to every state in Nigeria.' 
 };
 
 export default function AboutPage() {
@@ -50,7 +50,7 @@ export default function AboutPage() {
               </svg>
               <div>
                 <p className="font-semibold text-ink">Registered Business</p>
-                <p><strong>FOLSEY LIMITED</strong> - Fully registered with the Corporate Affairs Commission (CAC)</p>
+                <p><strong>FOLSY LIMITED</strong> - Fully registered with the Corporate Affairs Commission (CAC)</p>
                 <p className="mt-1 text-xs font-mono">RC XXXXXX</p>
               </div>
             </div>
@@ -115,7 +115,7 @@ export default function AboutPage() {
                 </svg>
               ),
               title: 'Fair Pricing',
-              description: 'No hidden costs, no inflated prices. Just honest pricing and free delivery on orders over ₦50,000.'
+              description: 'No hidden costs, no inflated prices. Just honest pricing with delivery calculated based on your location.'
             },
             {
               icon: (

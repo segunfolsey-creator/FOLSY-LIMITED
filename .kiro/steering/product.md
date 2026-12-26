@@ -4,7 +4,7 @@ inclusion: always
 
 # Product
 
-FOLSEY (Folsey Limited) is a Nigerian fashion e-commerce store selling women's, men's and kids' clothing, shoes, bags and accessories, shipped from Lagos to all 36 states and the FCT.
+FOLSY (Folsy Limited) is a Nigerian e-commerce store selling fashion (clothing, shoes, bags and accessories), electricals, and general merchandise, shipped from Lagos to all 36 states and the FCT.
 
 - Currency is Naira. Prices are stored as **whole naira integers**, never kobo or floats. Format with `formatNaira` from `src/lib/format.ts`.
 - Customers pay on delivery or through Flutterwave. Pay on delivery must always keep working, because many Nigerian shoppers prefer it.

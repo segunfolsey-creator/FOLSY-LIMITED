@@ -2,7 +2,7 @@
 
 export const siteConfig = {
   name: 'FOLSY',
-  legalName: 'FOLSEY LIMITED',
+  legalName: 'FOLSY LIMITED',
   domain: 'folsylimited.com',
   tagline: "Nigeria's Online Fashion Store",
   description:
