@@ -16,14 +16,28 @@ export const metadata: Metadata = {
   title: { default: `${siteConfig.name} — ${siteConfig.tagline}`, template: `%s · ${siteConfig.name}` },
   description: siteConfig.description,
   applicationName: siteConfig.name,
+  keywords: ['fashion Nigeria', 'buy clothes online Nigeria', 'women fashion Lagos', 'men fashion Nigeria', 'kids clothing Nigeria', 'shoes Nigeria', 'bags accessories Nigeria', 'online shopping Nigeria', 'FOLSY', 'folsylimited'],
+  authors: [{ name: 'FOLSY' }],
+  creator: 'FOLSY',
+  publisher: 'FOLSY',
+  category: 'fashion',
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
+  alternates: {
+    canonical: siteConfig.url,
+    languages: { 'en-NG': siteConfig.url },
+  },
   openGraph: {
     type: 'website',
     siteName: siteConfig.name,
     locale: 'en_NG',
     url: siteConfig.url,
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: "FOLSY — Nigeria's Online Fashion Store" }],
   },
-  twitter: { card: 'summary_large_image' },
+  twitter: { card: 'summary_large_image', site: '@toluraymon12193', creator: '@toluraymon12193' },
   formatDetection: { telephone: false },
+  ...(process.env.GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
+    : {}),
 };
 
 export const viewport: Viewport = {

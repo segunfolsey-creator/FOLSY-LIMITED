@@ -23,8 +23,8 @@ export async function generateMetadata(
   const p = await getProductBySlug(slug);
   if (!p) return { title: 'Product not found' };
   return {
-    title: `${p.name} – ${p.brand}`,
-    description: p.description.slice(0, 155) || `${p.name} by ${p.brand}`,
+    title: `${p.name} | FOLSY`,
+    description: p.description.slice(0, 155) || `Shop ${p.name} — ${p.category?.name ?? 'fashion'} at FOLSY. Fast delivery across Nigeria.`,
     openGraph: {
       images: p.images[0] ? [{ url: p.images[0].url, alt: p.images[0].alt }] : [],
     },
@@ -52,8 +52,33 @@ export default async function ProductPage(props: PageProps<'/product/[slug]'>) {
 
   const onSale = Boolean(p.compareAtPrice && p.compareAtPrice > p.price);
 
+  const jsonLd: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: p.name,
+    description: p.description,
+    image: p.images[0] ? [p.images[0].url] : [],
+    brand: { '@type': 'Brand', name: 'Simon' },
+    offers: {
+      '@type': 'Offer',
+      price: p.price,
+      priceCurrency: 'NGN',
+      availability: 'https://schema.org/InStock',
+      url: `${siteConfig.url}/product/${p.slug}`,
+    },
+  };
+  if (p.ratingCount > 0) {
+    jsonLd.aggregateRating = {
+      '@type': 'AggregateRating',
+      ratingValue: p.ratingAvg,
+      reviewCount: p.ratingCount,
+    };
+  }
+
   return (
-    <div className="container-x pt-8 pb-24">
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <div className="container-x pt-8 pb-24">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap gap-1.5 text-sm text-ink-soft">
         <Link href="/" className="hover:text-ink">Home</Link>
@@ -155,5 +180,6 @@ export default async function ProductPage(props: PageProps<'/product/[slug]'>) {
       {/* Recently viewed */}
       <RecentlyViewed excludeId={p.id} />
     </div>
+    </>
   );
 }

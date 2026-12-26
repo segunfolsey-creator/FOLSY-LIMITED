@@ -7,7 +7,6 @@ import { Countdown } from '@/components/product/countdown';
 import { RecentlyViewed } from '@/components/product/recently-viewed';
 import { ButtonLink } from '@/components/ui/button';
 import { Price } from '@/components/ui/bits';
-import { siteConfig } from '@/lib/config';
 import { discountPercent } from '@/lib/format';
 import { getBestSellers, getCategories, getFlashDeals, getNewArrivals, getSaleItems } from '@/server/catalog';
 
@@ -23,21 +22,67 @@ export default async function HomePage() {
   ]);
   const dealEnds = flash[0]?.saleEndsAt;
 
-  const jsonLd = {
+  const jsonLdOrg = {
     '@context': 'https://schema.org',
-    '@type': 'OnlineStore',
-    name: siteConfig.name,
-    url: siteConfig.url,
+    '@type': 'Organization',
+    name: 'FOLSY',
+    url: 'https://folsylimited.com',
+    logo: 'https://folsylimited.com/og-image.png',
+    sameAs: [
+      'https://www.instagram.com/folsylimited',
+      'https://x.com/toluraymon12193',
+      'https://www.tiktok.com/@segunoluwole37',
+      'https://youtube.com/@folsylimited',
+    ],
+  };
+
+  const jsonLdSite = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'FOLSY',
+    url: 'https://folsylimited.com',
     potentialAction: {
       '@type': 'SearchAction',
-      target: `${siteConfig.url}/shop?q={search_term_string}`,
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: 'https://folsylimited.com/shop?q={search_term_string}',
+      },
       'query-input': 'required name=search_term_string',
     },
   };
 
+  const jsonLdFaq = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [
+      {
+        '@type': 'Question',
+        name: 'Do you deliver to my state?',
+        acceptedAnswer: { '@type': 'Answer', text: 'Yes, FOLSY delivers to all 36 states in Nigeria. Enter your address at checkout and your delivery fee will be calculated automatically.' },
+      },
+      {
+        '@type': 'Question',
+        name: 'How long does delivery take?',
+        acceptedAnswer: { '@type': 'Answer', text: 'Orders to Lagos are delivered next day if placed before 2 pm. Delivery to other states takes 2–5 working days.' },
+      },
+      {
+        '@type': 'Question',
+        name: 'What payment methods do you accept?',
+        acceptedAnswer: { '@type': 'Answer', text: 'We accept card payments, bank transfer and USSD. Payment is required before your order is dispatched — we do not offer pay on delivery.' },
+      },
+      {
+        '@type': 'Question',
+        name: 'Can I return a product?',
+        acceptedAnswer: { '@type': 'Answer', text: 'We have a no-refund policy. Please check sizes and product details carefully before placing your order.' },
+      },
+    ],
+  };
+
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdOrg) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdSite) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdFaq) }} />
 
       {/* Hero: the season's look on the left, live flash deals on the right */}
       <section className="container-x pt-4 lg:pt-6">

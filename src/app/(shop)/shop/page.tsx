@@ -6,7 +6,7 @@ export async function generateMetadata(props: PageProps<'/shop'>): Promise<Metad
   const q = typeof sp.q === 'string' ? sp.q : undefined;
   return q
     ? { title: `Search results for “${q}”`, robots: { index: false } }
-    : { title: 'Shop all', description: 'Browse every piece at FOLSY: women, men, shoes, bags, accessories and kids.', alternates: { canonical: '/shop' } };
+    : { title: 'Shop All | Women, Men & Kids Fashion', description: "Browse FOLSY's full collection of clothing, shoes, bags and accessories for women, men and kids. Shop online and get delivery anywhere in Nigeria.", alternates: { canonical: '/shop' }, openGraph: { type: 'website' } };
 }
 
 export default async function ShopPage(props: PageProps<'/shop'>) {

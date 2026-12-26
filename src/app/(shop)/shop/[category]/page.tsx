@@ -11,10 +11,8 @@ export async function generateMetadata(
   const cat = categories.find((c) => c.slug === category);
   if (!cat) return { title: 'Category not found' };
   return {
-    title: cat.name,
-    description:
-      cat.description ??
-      `Shop ${cat.name} at FOLSY — fresh styles, great prices.`,
+    title: `${cat.name} | FOLSY Nigeria`,
+    description: `Shop ${cat.name} for women, men and kids at FOLSY. Fast delivery to Lagos and all 36 states in Nigeria.`,
     alternates: { canonical: `/shop/${cat.slug}` },
   };
 }

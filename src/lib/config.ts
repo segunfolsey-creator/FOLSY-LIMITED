@@ -4,9 +4,9 @@ export const siteConfig = {
   name: 'FOLSY',
   legalName: 'FOLSEY LIMITED',
   domain: 'folsylimited.com',
-  tagline: 'Fashion, delivered across Nigeria',
+  tagline: "Nigeria's Online Fashion Store",
   description:
-    "Shop women's, men's and kids' fashion, shoes, bags and accessories from FOLSY. Pay on delivery or by card, with next-day delivery in Lagos.",
+    "Shop women's, men's and kids' clothing, shoes, bags and accessories online in Nigeria. Fast delivery to Lagos and all 36 states. FOLSY — Nigeria's fashion store.",
   url: (process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3005').replace(/\/$/, ''),
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? 'info@folsylimited.com',
   whatsapp: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? '',
