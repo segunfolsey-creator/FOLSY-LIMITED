@@ -60,7 +60,9 @@ export async function createPaymentLink(input: {
   } | null;
 
   if (!res.ok || json?.status !== 'success' || !json.data?.link) {
-    throw new Error(`Flutterwave: ${json?.message ?? res.statusText}`);
+    const errMsg = `Flutterwave: ${json?.message ?? res.statusText} (status: ${res.status})`;
+    console.error('[flutterwave] createPaymentLink failed:', errMsg, JSON.stringify(json));
+    throw new Error(errMsg);
   }
   return json.data.link;
 }
