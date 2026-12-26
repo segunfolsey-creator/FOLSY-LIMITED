@@ -3,8 +3,9 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '@/db';
-import { cart, cartItem, coupon, productVariant, stockAlert, wishlistItem } from '@/db/schema';
+import { analyticsEvent, cart, cartItem, coupon, productVariant, stockAlert, wishlistItem } from '@/db/schema';
 import { buildCartView, EMPTY_CART, evaluateCoupon, getCartId, getWishlistIds, ownerCondition, wishlistOwner, type CartView } from '@/server/cart';
+import { getSession } from '@/lib/session';
 
 type Result = { ok: true; cart: CartView; message?: string } | { ok: false; cart: CartView; error: string };
 
@@ -35,6 +36,17 @@ export async function addToCart(input: { variantId: string; quantity?: number })
     .insert(cartItem)
     .values({ cartId, variantId, quantity: nextQty })
     .onConflictDoUpdate({ target: [cartItem.cartId, cartItem.variantId], set: { quantity: nextQty, savedForLater: false } });
+
+  // Fire-and-forget analytics
+  try {
+    const session = await getSession();
+    await db.insert(analyticsEvent).values({
+      eventType: 'add_to_cart',
+      productId: variant.productId,
+      userId: session?.user.id ?? null,
+      sessionId: crypto.randomUUID(),
+    });
+  } catch { /* analytics must not affect cart response */ }
 
   const view = await buildCartView(cartId);
   const capped = existing && nextQty < existing.quantity + quantity;

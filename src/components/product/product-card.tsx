@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Heart } from 'lucide-react';
 import { useShop } from '@/components/shop-provider';
 import { Price, Stars, Swatch } from '@/components/ui/bits';
-import { cn, discountPercent } from '@/lib/format';
+import { cn } from '@/lib/format';
 import type { ProductCardData } from '@/server/catalog';
 
 
@@ -20,9 +20,6 @@ export function ProductCard({
 }) {
   const { wishlist, toggleWishlist } = useShop();
   const saved = wishlist.has(p.id);
-  const off = discountPercent(p.price, p.compareAtPrice);
-  // The server already drops expired sale prices, so a remaining end time means a live flash deal.
-  const flash = off > 0 && Boolean(p.saleEndsAt);
   const isNew = p.isNew;
 
   return (
@@ -51,11 +48,6 @@ export function ProductCard({
         </Link>
 
         <div className="pointer-events-none absolute top-2 left-2 flex flex-col items-start gap-1">
-          {flash ? (
-            <span className="rounded-xs bg-danfo px-1.5 py-0.5 text-2xs font-bold text-night">Flash −{off}%</span>
-          ) : off > 0 ? (
-            <span className="rounded-xs bg-sale px-1.5 py-0.5 text-2xs font-bold text-white">−{off}%</span>
-          ) : null}
           {isNew && <span className="rounded-xs bg-paper px-1.5 py-0.5 text-2xs font-bold text-ink">New in</span>}
           {!p.inStock && <span className="rounded-xs bg-ink px-1.5 py-0.5 text-2xs font-bold text-paper">Sold out</span>}
         </div>
@@ -72,13 +64,13 @@ export function ProductCard({
       </div>
 
       <div className="mt-3 flex flex-1 flex-col gap-1">
-        <p className="text-xs text-ink-soft">{p.brand}</p>
+        <p className="text-xs text-ink-soft">Simon</p>
         <h3 className="line-clamp-2 text-sm leading-snug font-medium">
           <Link href={`/product/${p.slug}`} className="hover:underline hover:underline-offset-4">
             {p.name}
           </Link>
         </h3>
-        <Price price={p.price} compareAt={p.compareAtPrice} size="sm" />
+        <Price price={p.price} size="sm" />
         <div className="mt-0.5 flex items-center justify-between gap-2">
           {p.ratingCount > 0 ? <Stars value={p.ratingAvg} count={p.ratingCount} /> : <span />}
           {p.colors.length > 1 && (

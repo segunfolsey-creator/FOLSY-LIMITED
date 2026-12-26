@@ -20,8 +20,8 @@ export function CompareView({ items }: { items: (ProductCardData & { sizes: stri
       </div>
     );
   const rows: [string, (p: (typeof shown)[number]) => React.ReactNode][] = [
-    ['Price', (p) => <Price price={p.price} compareAt={p.compareAtPrice} />],
-    ['Brand', (p) => p.brand],
+    ['Price', (p) => <Price price={p.price} />],
+    ['Brand', (p) => 'Simon'],
     ['Rating', (p) => (p.ratingCount ? <Stars value={p.ratingAvg} count={p.ratingCount} /> : '—')],
     ['Colours', (p) => <div className="flex gap-1">{p.colors.map((c) => <Swatch key={c.name} hex={c.hex} label={c.name} />)}</div>],
     ['Sizes in stock', (p) => (p.sizes.length ? p.sizes.join(', ') : 'Sold out')],

@@ -4,7 +4,7 @@ import { and, eq, gte, sql } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { db } from '@/db';
-import { address, cart, cartItem, coupon, order, orderEvent, orderItem, product, productVariant } from '@/db/schema';
+import { address, analyticsEvent, cart, cartItem, coupon, order, orderEvent, orderItem, product, productVariant } from '@/db/schema';
 import { features, siteConfig } from '@/lib/config';
 import { createPaymentLink } from '@/lib/flutterwave';
 import { orderTotals } from '@/lib/pricing';
@@ -74,7 +74,6 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   const totals = orderTotals({
     subtotal: view.subtotal,
     discount: view.coupon?.discount ?? 0,
-    freeShippingCoupon: view.coupon?.freeShipping ?? false,
     method: d.deliveryMethod,
     state: d.state,
   });
@@ -158,8 +157,18 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     return { error: 'We couldn’t place your order. Nothing has been charged — please try again.' };
   }
 
-  if (d.paymentMethod === 'flutterwave') {
-    let link: string;
+  // Fire-and-forget order_placed analytics
+  try {
+    await db.insert(analyticsEvent).values({
+      eventType: 'order_placed',
+      orderId: created.id,
+      userId: session?.user.id ?? null,
+      sessionId: crypto.randomUUID(),
+      metadata: { total: totals.total },
+    });
+  } catch { /* analytics must not affect order flow */ }
+
+  if (d.paymentMethod === 'flutterwave') {    let link: string;
     try {
       link = await createPaymentLink({
         txRef: created.number,

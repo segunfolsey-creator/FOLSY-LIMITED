@@ -6,7 +6,9 @@ import { PurchasePanel } from '@/components/product/purchase-panel';
 import { ProductRail } from '@/components/product/product-rail';
 import { RecentlyViewed } from '@/components/product/recently-viewed';
 import { Reviews } from '@/components/product/reviews';
-import { Price, Stars } from '@/components/ui/bits';
+import { Stars } from '@/components/ui/bits';
+import { siteConfig } from '@/lib/config';
+import { formatNaira } from '@/lib/format';
 import { getSession } from '@/lib/session';
 import {
   getProductBySlug,
@@ -34,6 +36,14 @@ export default async function ProductPage(props: PageProps<'/product/[slug]'>) {
   const { slug } = await props.params;
   const [p, session] = await Promise.all([getProductBySlug(slug), getSession()]);
   if (!p) notFound();
+
+  // Fire-and-forget analytics
+  void fetch(`${siteConfig.url}/api/analytics/event`, {
+    method: 'POST',
+    body: JSON.stringify({ eventType: 'product_view', path: '/product/' + slug, productId: p.id }),
+    headers: { 'Content-Type': 'application/json' },
+    cache: 'no-store',
+  }).catch(() => {});
 
   const [{ reviews, distribution, fit }, related] = await Promise.all([
     getProductReviews(p.id),
@@ -63,21 +73,14 @@ export default async function ProductPage(props: PageProps<'/product/[slug]'>) {
 
         <div className="space-y-5">
           {p.brand && (
-            <Link
-              href={`/shop?brand=${encodeURIComponent(p.brand)}`}
-              className="text-sm font-semibold uppercase tracking-widest text-ink-soft hover:text-ink"
-            >
-              {p.brand}
-            </Link>
+            <span className="text-sm font-semibold uppercase tracking-widest text-ink-soft">
+              Simon
+            </span>
           )}
           <h1 className="text-3xl font-extrabold font-wide leading-tight">{p.name}</h1>
 
           <div className="flex flex-wrap items-center gap-4">
-            <Price
-              price={p.price}
-              compareAt={p.compareAtPrice}
-              size="lg"
-            />
+            <div className="text-2xl font-bold font-semiwide tabular">{formatNaira(p.price)}</div>
             {p.ratingCount > 0 && (
               <a href="#reviews" className="flex items-center gap-1.5">
                 <Stars value={p.ratingAvg} count={p.ratingCount} />

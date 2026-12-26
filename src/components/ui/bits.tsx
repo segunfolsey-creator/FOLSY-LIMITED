@@ -1,9 +1,9 @@
 import { Star } from 'lucide-react';
-import { cn, discountPercent, formatNaira } from '@/lib/format';
+import { cn, formatNaira } from '@/lib/format';
 
 export function Price({
   price,
-  compareAt,
+  compareAt: _compareAt,
   size = 'md',
   className,
 }: {
@@ -12,30 +12,16 @@ export function Price({
   size?: 'sm' | 'md' | 'lg';
   className?: string;
 }) {
-  const off = discountPercent(price, compareAt);
   return (
     <div className={cn('flex flex-wrap items-baseline gap-x-2 tabular', className)}>
       <span
         className={cn(
-          'font-semibold',
-          off > 0 ? 'text-sale' : 'text-ink',
+          'font-semibold text-ink',
           size === 'lg' ? 'text-2xl font-bold font-semiwide' : size === 'sm' ? 'text-sm' : 'text-base',
         )}
       >
-        <span className="sr-only">{off > 0 ? 'Sale price ' : 'Price '}</span>
         {formatNaira(price)}
       </span>
-      {off > 0 && (
-        <>
-          <s className={cn('text-ink-faint', size === 'lg' ? 'text-base' : 'text-xs')}>
-            <span className="sr-only">Was </span>
-            {formatNaira(compareAt!)}
-          </s>
-          {size === 'lg' && (
-            <span className="rounded-xs bg-sale/10 px-1.5 py-0.5 text-xs font-bold text-sale">Save {off}%</span>
-          )}
-        </>
-      )}
     </div>
   );
 }

@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { ProsePage } from '@/components/layout/prose-page';
 import { siteConfig } from '@/lib/config';
 import { formatNaira } from '@/lib/format';
-import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping';
 
 export const metadata: Metadata = { title: 'Help, delivery and returns', description: 'Delivery fees and times, returns, sizing and how to reach FOLSY.' };
 
@@ -20,7 +19,7 @@ export default function HelpPage() {
           <tr><td>Store pickup</td><td colSpan={2}>Free</td><td>Ready in 3 hours at Admiralty Way, Lekki Phase 1</td></tr>
         </tbody>
       </table>
-      <p>Standard delivery is free on orders of <strong>{formatNaira(FREE_SHIPPING_THRESHOLD)}</strong> or more after discounts. You get an email at every step, and you can <Link href="/track">track any order</Link> with its number.</p>
+      <p>Delivery is calculated at checkout based on your location and chosen delivery method. You can <Link href="/track">track any order</Link> with its number.</p>
 
       <h2 id="payment">Payment</h2>
       <p>Pay online by card, bank transfer or USSD through Flutterwave, or choose <strong>pay on delivery</strong> and pay the rider by transfer, card or cash. Online payments are confirmed with Flutterwave before your order is packed.</p>

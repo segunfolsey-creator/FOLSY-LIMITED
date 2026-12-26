@@ -10,8 +10,8 @@ import { useShop } from '@/components/shop-provider';
 import { Button } from '@/components/ui/button';
 import { Countdown } from '@/components/product/countdown';
 import { Modal } from '@/components/ui/sheet';
-import { cn, formatNaira } from '@/lib/format';
-import { deliveryEstimate, FREE_SHIPPING_THRESHOLD, NIGERIAN_STATES } from '@/lib/shipping';
+import { cn } from '@/lib/format';
+import { deliveryEstimate, NIGERIAN_STATES } from '@/lib/shipping';
 
 type Variant = { id: string; size: string; color: string; colorHex: string; stock: number };
 
@@ -195,7 +195,7 @@ export function PurchasePanel({
               : <b>{deliveryEstimate('standard', state)}</b>
             </p>
             <p className="mt-1 text-ink-soft">
-              {product.price >= FREE_SHIPPING_THRESHOLD ? 'Free standard delivery on this item.' : `Free standard delivery over ${formatNaira(FREE_SHIPPING_THRESHOLD)}.`} Pay on delivery available.
+              Pay on delivery available.
             </p>
           </div>
         </div>

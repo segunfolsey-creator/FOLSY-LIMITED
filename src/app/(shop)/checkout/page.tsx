@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { asc, desc, eq } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
 import { db } from '@/db';
-import { address } from '@/db/schema';
+import { address, analyticsEvent } from '@/db/schema';
 import { features } from '@/lib/config';
 import { getSession } from '@/lib/session';
 import { getCartView } from '@/server/cart';
@@ -13,6 +13,15 @@ export const metadata: Metadata = { title: 'Checkout', robots: { index: false } 
 export default async function CheckoutPage() {
   const [session, cart] = await Promise.all([getSession(), getCartView()]);
   if (cart.items.length === 0) redirect('/cart');
+
+  // Fire-and-forget checkout_started event
+  try {
+    await db.insert(analyticsEvent).values({
+      eventType: 'checkout_started',
+      userId: session?.user.id ?? null,
+      sessionId: crypto.randomUUID(),
+    });
+  } catch { /* analytics must not block checkout */ }
 
   const addresses = session
     ? await db.select().from(address).where(eq(address.userId, session.user.id)).orderBy(desc(address.isDefault), asc(address.createdAt))

@@ -56,19 +56,6 @@ export function Header({ user, categories }: { user: NavUser; categories: NavCat
 
   return (
     <>
-      <div className="bg-night text-xs text-white/80">
-        <div className="container-x flex h-9 items-center justify-between gap-4">
-          <p className="truncate">
-            <span className="text-danfo">Free delivery</span> on orders over ₦50,000. Pay on delivery anywhere in Nigeria.
-          </p>
-          <div className="hidden shrink-0 items-center gap-5 sm:flex">
-            <Link href="/track" className="hover:text-white">Track an order</Link>
-            <Link href="/help" className="hover:text-white">Help & returns</Link>
-            <ThemeToggle />
-          </div>
-        </div>
-      </div>
-
       <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85">
         <div className="container-x flex h-16 items-center gap-3 md:gap-6">
           <button

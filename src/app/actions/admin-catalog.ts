@@ -126,10 +126,18 @@ async function notifyRestock(variantIds: string[], name: string, slug: string) {
   }
 }
 
-export async function setProductStatus(id: string, status: (typeof productStatus.enumValues)[number]) {
-  await assertAdmin();
+export async function setProductStatus(id: string, status: (typeof productStatus.enumValues)[number]) {  await assertAdmin();
   await db.update(product).set({ status, updatedAt: new Date() }).where(eq(product.id, id));
   revalidatePath('/', 'layout');
+}
+
+export async function deleteProduct(id: string): Promise<{ ok: boolean; message: string }> {
+  await assertAdmin();
+  const [deleted] = await db.delete(product).where(eq(product.id, id)).returning({ id: product.id });
+  if (!deleted) return { ok: false, message: 'Product not found.' };
+  revalidatePath('/admin/products');
+  revalidatePath('/', 'layout');
+  return { ok: true, message: 'Product deleted.' };
 }
 
 /** Signed parameters for a direct browser upload to Cloudinary (the secret never leaves the server). */

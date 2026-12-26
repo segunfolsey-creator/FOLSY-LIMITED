@@ -7,28 +7,11 @@ import { useShop } from '@/components/shop-provider';
 import { ButtonLink } from '@/components/ui/button';
 import { Sheet } from '@/components/ui/sheet';
 import { cn, formatNaira, pluralize } from '@/lib/format';
-import { FREE_SHIPPING_THRESHOLD } from '@/lib/shipping';
 import type { CartLine } from '@/server/cart';
 
-export function FreeShippingMeter({ subtotal }: { subtotal: number }) {
-  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-  const pct = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
-  return (
-    <div>
-      <p className="text-sm">
-        {remaining > 0 ? (
-          <>
-            Add <b className="tabular">{formatNaira(remaining)}</b> more for free standard delivery.
-          </>
-        ) : (
-          <b className="text-ok">You’ve unlocked free standard delivery.</b>
-        )}
-      </p>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-mist-deep" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to free delivery">
-        <div className={cn('h-full rounded-full transition-[width] duration-500', remaining > 0 ? 'bg-adire' : 'bg-ok')} style={{ width: `${pct}%` }} />
-      </div>
-    </div>
-  );
+/** Free shipping meter is removed — delivery fee is based on method and state only. */
+export function FreeShippingMeter(_props: { subtotal: number }) {
+  return null;
 }
 
 export function QuantityStepper({ value, max, onChange, size = 'sm' }: { value: number; max: number; onChange: (n: number) => void; size?: 'sm' | 'md' }) {
@@ -69,7 +52,7 @@ export function CartLineRow({ line, compact }: { line: CartLine; compact?: boole
           <p className="text-sm font-semibold tabular">{formatNaira(line.unitPrice * line.quantity)}</p>
         </div>
         {soldOut ? (
-          <p className="mt-1 text-xs font-medium text-sale">Sold out — this item won’t be included at checkout.</p>
+          <p className="mt-1 text-xs font-medium text-sale">Sold out — this item won&apos;t be included at checkout.</p>
         ) : line.quantity > line.stock ? (
           <p className="mt-1 text-xs font-medium text-sale">Only {line.stock} left.</p>
         ) : null}
@@ -127,7 +110,7 @@ export function CartDrawer() {
       {empty ? (
         <div className="flex h-full flex-col items-center justify-center px-8 text-center">
           <p className="text-xl font-bold font-semiwide">Your bag is empty</p>
-          <p className="mt-2 text-sm text-ink-soft">Items you add will show up here. Start with this week’s new arrivals.</p>
+          <p className="mt-2 text-sm text-ink-soft">Items you add will show up here. Start with this week&apos;s new arrivals.</p>
           <ButtonLink href="/shop?sort=newest" className="mt-6" onClick={() => setCartOpen(false)}>
             Shop new in
           </ButtonLink>
@@ -139,9 +122,6 @@ export function CartDrawer() {
         </div>
       ) : (
         <div className="px-5">
-          <div className="border-b border-line py-4">
-            <FreeShippingMeter subtotal={cart.subtotal} />
-          </div>
           <ul className="divide-y divide-line">
             {cart.items.map((l) => (
               <CartLineRow key={l.id} line={l} compact />

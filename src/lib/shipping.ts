@@ -1,7 +1,5 @@
 /* Delivery options and pricing rules. Shared by the client (display) and server (authoritative totals). */
 
-export const FREE_SHIPPING_THRESHOLD = 50000;
-
 export const NIGERIAN_STATES = [
   'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno', 'Cross River', 'Delta',
   'Ebonyi', 'Edo', 'Ekiti', 'Enugu', 'FCT (Abuja)', 'Gombe', 'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina',
@@ -33,11 +31,10 @@ export const DELIVERY_OPTIONS: {
   },
 ];
 
-export function deliveryFee(method: DeliveryMethod, state: string, subtotalAfterDiscount: number, freeShippingCoupon = false) {
+export function deliveryFee(method: DeliveryMethod, state: string): number {
   if (method === 'pickup') return 0;
   const lagos = state === 'Lagos';
   if (method === 'express') return lagos ? 5000 : 8500;
-  if (freeShippingCoupon || subtotalAfterDiscount >= FREE_SHIPPING_THRESHOLD) return 0;
   return lagos ? 2500 : 4500;
 }
 

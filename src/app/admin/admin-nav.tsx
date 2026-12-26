@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, MessageSquareText, Package, ShoppingCart, TicketPercent, Users, Truck } from 'lucide-react';
+import { BarChart2, LayoutDashboard, MessageSquareText, Package, ShoppingCart, TicketPercent, Users, Truck } from 'lucide-react';
 import { cn } from '@/lib/format';
 
 const items = [
@@ -13,6 +13,7 @@ const items = [
   ['/admin/customers', 'Customers', Users],
   ['/admin/coupons', 'Discounts', TicketPercent],
   ['/admin/reviews', 'Reviews', MessageSquareText],
+  ['/admin/analytics', 'Analytics', BarChart2],
 ] as const;
 
 export function AdminNav() {

@@ -4,13 +4,12 @@ import { deliveryFee, type DeliveryMethod } from './shipping';
 export function orderTotals(input: {
   subtotal: number;
   discount: number;
-  freeShippingCoupon: boolean;
   method: DeliveryMethod;
   state: string;
 }) {
   const discount = Math.min(input.discount, input.subtotal);
   const afterDiscount = input.subtotal - discount;
-  const shipping = deliveryFee(input.method, input.state, afterDiscount, input.freeShippingCoupon);
+  const shipping = deliveryFee(input.method, input.state);
   return { subtotal: input.subtotal, discount, shipping, total: afterDiscount + shipping };
 }
 

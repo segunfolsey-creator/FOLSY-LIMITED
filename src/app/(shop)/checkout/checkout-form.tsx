@@ -49,7 +49,6 @@ export function CheckoutForm({
   const totals = orderTotals({
     subtotal: cart.subtotal,
     discount: cart.coupon?.discount ?? 0,
-    freeShippingCoupon: cart.coupon?.freeShipping ?? false,
     method,
     state: form.state,
   });
@@ -138,7 +137,7 @@ export function CheckoutForm({
           <h2 id="co-delivery" className={heading}><span className={step}>3</span> Delivery</h2>
           <div className="space-y-2" role="radiogroup" aria-labelledby="co-delivery">
             {DELIVERY_OPTIONS.map((o) => {
-              const fee = deliveryFee(o.id, form.state, cart.subtotal - (cart.coupon?.discount ?? 0), cart.coupon?.freeShipping);
+              const fee = deliveryFee(o.id, form.state);
               return (
                 <label key={o.id} className={cn('flex cursor-pointer items-center gap-4 rounded-sm border p-4 transition', method === o.id ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-ink-faint')}>
                   <input type="radio" name="deliveryMethod" value={o.id} checked={method === o.id} onChange={() => setMethod(o.id)} className="size-4 accent-[var(--color-adire)]" />
@@ -146,7 +145,7 @@ export function CheckoutForm({
                     <span className="block font-semibold">{o.label}</span>
                     <span className="block text-sm text-ink-soft">{o.description(form.state)}. {o.id === 'pickup' ? 'Collect' : 'Arrives'} {deliveryEstimate(o.id, form.state)}.</span>
                   </span>
-                  <span className={cn('text-sm font-semibold tabular', fee === 0 && 'text-ok')}>{fee === 0 ? 'Free' : formatNaira(fee)}</span>
+                  <span className={cn('text-sm font-semibold tabular')}>{formatNaira(fee)}</span>
                 </label>
               );
             })}
@@ -190,7 +189,7 @@ export function CheckoutForm({
         <dl className="mt-2 space-y-2.5 border-t border-line pt-4 text-sm tabular">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatNaira(totals.subtotal)}</dd></div>
           {totals.discount > 0 && <div className="flex justify-between text-ok"><dt>Discount</dt><dd>−{formatNaira(totals.discount)}</dd></div>}
-          <div className="flex justify-between"><dt>Delivery</dt><dd>{totals.shipping === 0 ? 'Free' : formatNaira(totals.shipping)}</dd></div>
+          <div className="flex justify-between"><dt>Delivery</dt><dd>{formatNaira(totals.shipping)}</dd></div>
           <div className="flex justify-between border-t border-line pt-3 text-lg font-bold"><dt>Total</dt><dd>{formatNaira(totals.total)}</dd></div>
         </dl>
         {state?.error && (

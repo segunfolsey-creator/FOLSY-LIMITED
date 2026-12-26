@@ -6,6 +6,7 @@ import { category, product, productStatus, productVariant } from '@/db/schema';
 import { ButtonLink } from '@/components/ui/button';
 import { cn, formatNaira } from '@/lib/format';
 import { PageHeader, td, th } from '../ui';
+import { DeleteProductButton } from './delete-product-button';
 
 export const metadata = { title: 'Products' };
 
@@ -54,7 +55,7 @@ export default async function AdminProducts(props: PageProps<'/admin/products'>)
       <div className="overflow-x-auto rounded-sm border border-line bg-paper">
         <table className="w-full min-w-[760px] text-sm">
           <thead className="border-b border-line">
-            <tr><th className={th}>Product</th><th className={th}>Category</th><th className={th}>Status</th><th className={cn(th, 'text-right')}>Stock</th><th className={cn(th, 'text-right')}>Sold</th><th className={cn(th, 'text-right')}>Price</th></tr>
+            <tr><th className={th}>Product</th><th className={th}>Category</th><th className={th}>Status</th><th className={cn(th, 'text-right')}>Stock</th><th className={cn(th, 'text-right')}>Sold</th><th className={cn(th, 'text-right')}>Price</th><th className={th}></th></tr>
           </thead>
           <tbody className="divide-y divide-line">
             {rows.map((p) => (
@@ -70,6 +71,7 @@ export default async function AdminProducts(props: PageProps<'/admin/products'>)
                 <td className={cn(td, 'text-right tabular', p.stock === 0 && 'font-semibold text-sale')}>{p.stock} <span className="text-xs text-ink-faint">/ {p.variants} var.</span></td>
                 <td className={cn(td, 'text-right tabular')}>{p.sold}</td>
                 <td className={cn(td, 'text-right tabular')}>{formatNaira(p.price)}{p.compareAtPrice && <><br /><s className="text-xs text-ink-faint">{formatNaira(p.compareAtPrice)}</s></>}</td>
+                <td className={td}><DeleteProductButton id={p.id} /></td>
               </tr>
             ))}
             {rows.length === 0 && <tr><td colSpan={6} className="px-4 py-10 text-center text-ink-soft">No products match.</td></tr>}

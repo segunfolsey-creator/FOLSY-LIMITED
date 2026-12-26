@@ -636,6 +636,39 @@ export const deliveryLocationHistoryRelations = relations(deliveryLocationHistor
   tracking: one(deliveryTracking, { fields: [deliveryLocationHistory.trackingId], references: [deliveryTracking.id] }),
 }));
 
+/* ───────────────────────────── Analytics ───────────────────────────── */
+
+export const analyticsEvent = pgTable(
+  'analytics_event',
+  {
+    id: text('id')
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    eventType: text('event_type').notNull(),
+    path: text('path'),
+    productId: text('product_id').references(() => product.id, { onDelete: 'set null' }),
+    orderId: text('order_id').references(() => order.id, { onDelete: 'set null' }),
+    userId: text('user_id').references(() => user.id, { onDelete: 'set null' }),
+    sessionId: text('session_id').notNull(),
+    country: text('country'),
+    city: text('city'),
+    referrer: text('referrer'),
+    metadata: jsonb('metadata'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('analytics_event_type_idx').on(t.eventType, t.createdAt),
+    index('analytics_event_product_idx').on(t.productId),
+    index('analytics_session_idx').on(t.sessionId),
+  ],
+);
+
+export const analyticsEventRelations = relations(analyticsEvent, ({ one }) => ({
+  product: one(product, { fields: [analyticsEvent.productId], references: [product.id] }),
+  order: one(order, { fields: [analyticsEvent.orderId], references: [order.id] }),
+  user: one(user, { fields: [analyticsEvent.userId], references: [user.id] }),
+}));
+
 export type Product = typeof product.$inferSelect;
 export type ProductVariant = typeof productVariant.$inferSelect;
 export type Category = typeof category.$inferSelect;
