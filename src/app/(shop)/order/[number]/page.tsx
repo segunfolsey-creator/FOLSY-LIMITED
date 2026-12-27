@@ -10,6 +10,7 @@ import { ORDER_STATUS_LABEL, PAYMENT_LABEL } from '@/lib/pricing';
 import { DELIVERY_OPTIONS } from '@/lib/shipping';
 import { getOrderForViewer } from '@/server/orders';
 import { RetryPaymentButton } from './retry-payment';
+import { OrderSuccessAnimation, OrderPaymentFailedAnimation } from './animations-client';
 
 export const metadata: Metadata = { title: 'Your order', robots: { index: false } };
 
@@ -33,6 +34,8 @@ export default async function OrderPage(props: PageProps<'/order/[number]'>) {
 
   return (
     <div className="container-x max-w-5xl pt-8">
+      {placed && !unpaidOnline && <OrderSuccessAnimation orderNumber={o.number} />}
+      {(payment === 'failed' || payment === 'cancelled') && <OrderPaymentFailedAnimation />}
       {placed && !unpaidOnline && o.status !== 'flagged' ? (
         <header className="overflow-hidden rounded-xs bg-night text-white">
           <div className="danfo-stripe h-3.5" aria-hidden />

@@ -7,7 +7,7 @@ import { createAuthMiddleware } from 'better-auth/api';
 import { db } from '@/db';
 import * as schema from '@/db/schema';
 import { features, siteConfig } from './config';
-import { passwordResetEmail, sendEmail } from './email';
+import { passwordResetEmail, sendEmail, welcomeEmail } from './email';
 import { ipFromHeaderList } from './fraud';
 import { recordFailedAttempt } from './fraud-counters';
 
@@ -95,6 +95,27 @@ export const auth = betterAuth({
         request?: { headers?: Headers };
         context?: { returned?: unknown };
       };
+
+      // Welcome email on successful sign-up
+      if (c.path === '/sign-up/email') {
+        const returned = c.context?.returned as Record<string, unknown> | null | undefined;
+        const hasError =
+          returned == null ||
+          (typeof returned === 'object' &&
+            typeof (returned as { statusCode?: unknown }).statusCode === 'number' &&
+            (returned as { statusCode: number }).statusCode >= 400);
+        if (!hasError) {
+          const user = (returned as { user?: { email?: string; name?: string } } | undefined)?.user;
+          if (user?.email) {
+            sendEmail(welcomeEmail(user.email, user.name ?? user.email)).catch((e) =>
+              console.error('[email] welcome email failed', e),
+            );
+          }
+        }
+        return;
+      }
+
+      // Failed login counter
       if (c.path !== '/sign-in/email') return;
       const returned = c.context?.returned;
       const failed =
