@@ -39,7 +39,7 @@ export function BanForm() {
       </div>
       <div>
         <label className="label" htmlFor="ban-expiry">Expires (optional)</label>
-        <input id="ban-expiry" name="expiresAt" type="date" className="field" />
+        <input id="ban-expiry" name="expiresAt" type="datetime-local" className="field" />
       </div>
       <div className="sm:col-span-3">
         <Button type="submit" loading={pending}>Ban IP</Button>

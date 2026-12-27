@@ -11,11 +11,38 @@ import { logger } from '@/lib/logger';
 type Result = { ok: boolean; message: string };
 
 const IPV4 = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
-const IPV6 = /^[0-9a-fA-F:]+$/;
+
+/** Full-form or compressed IPv6, optionally ending in an embedded IPv4 tail. */
+function isValidIpv6(ip: string): boolean {
+  const value = ip.toLowerCase();
+  if (!/^[0-9a-f:.]+$/.test(value)) return false;
+
+  const firstDoubleColon = value.indexOf('::');
+  if (firstDoubleColon === -1) {
+    const groups = value.split(':');
+    return groups.length === 8 && groups.every((group) => /^[0-9a-f]{1,4}$/.test(group));
+  }
+  if (firstDoubleColon !== value.lastIndexOf('::')) return false;
+
+  const [head, tail] = value.split('::');
+  const groups = [...(head ? head.split(':') : []), ...(tail ? tail.split(':') : [])];
+  if (groups.every((group) => /^[0-9a-f]{1,4}$/.test(group))) {
+    // A "::" must stand for at least one elided group.
+    return groups.length >= 1 && groups.length <= 7;
+  }
+  // Allow an embedded IPv4 tail such as ::ffff:192.0.2.1.
+  const allButLast = groups.slice(0, -1);
+  return (
+    groups.length >= 1 &&
+    allButLast.every((group) => /^[0-9a-f]{1,4}$/.test(group)) &&
+    IPV4.test(groups[groups.length - 1])
+  );
+}
 
 function isValidIp(ip: string): boolean {
-  return IPV4.test(ip) || (ip.includes(':') && IPV6.test(ip));
+  return IPV4.test(ip) || (ip.includes(':') && isValidIpv6(ip));
 }
+
 
 async function requireAdminUser() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -44,15 +71,30 @@ export async function banIp(ip: string, reason: string, expiresAt?: string): Pro
       if (Number.isNaN(parsed.getTime())) {
         return { ok: false, message: 'Enter a valid expiry date.' };
       }
+      if (parsed.getTime() <= Date.now()) {
+        return { ok: false, message: 'Expiry must be in the future.' };
+      }
       expiry = parsed;
     }
 
-    await db.insert(bannedIp).values({
+    const values = {
       ip: cleanIp,
       reason: cleanReason,
       bannedBy: admin.id,
       expiresAt: expiry,
-    });
+    };
+
+    // Refresh instead of insert when the row exists, so a lapsed temporary
+    // ban can be renewed without unbanning first.
+    const existing = await db.select({ id: bannedIp.id }).from(bannedIp).where(eq(bannedIp.ip, cleanIp));
+    if (existing.length > 0) {
+      await db
+        .update(bannedIp)
+        .set({ reason: cleanReason, bannedBy: admin.id, expiresAt: expiry, createdAt: new Date() })
+        .where(eq(bannedIp.ip, cleanIp));
+    } else {
+      await db.insert(bannedIp).values(values);
+    }
 
     revalidatePath('/admin/security');
     return { ok: true, message: `${cleanIp} is now blocked.` };

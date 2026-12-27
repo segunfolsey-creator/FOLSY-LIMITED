@@ -48,11 +48,21 @@ export const rateLimiters = {
   apiStrict: new MemoryRateLimiter(10, 60000), // 10 requests per minute for auth/admin
 };
 
+/**
+ * Single source of truth for identifying the connecting client, used by both
+ * the rate limiter and the IP ban check so they can never disagree.
+ * Prefers headers set by the platform edge (Cloudflare, then Vercel) over
+ * forwarded headers a client could spoof on a non-overwriting proxy.
+ */
+export function getClientIp(request: Request): string | null {
+  return (
+    request.headers.get('cf-connecting-ip')?.trim() ||
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    request.headers.get('x-real-ip')?.trim() ||
+    null
+  );
+}
+
 export function getClientIdentifier(request: Request): string {
-  // Try to get real IP from various headers (Vercel, Cloudflare, etc.)
-  const forwarded = request.headers.get('x-forwarded-for');
-  const realIp = request.headers.get('x-real-ip');
-  const cfConnectingIp = request.headers.get('cf-connecting-ip');
-  
-  return cfConnectingIp || realIp || forwarded?.split(',')[0] || 'anonymous';
+  return getClientIp(request) || 'anonymous';
 }

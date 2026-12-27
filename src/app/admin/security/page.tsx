@@ -23,7 +23,7 @@ function toBanRows(rows: (typeof bannedIp.$inferSelect)[]): { bans: BanRow[]; ac
     ip: row.ip,
     reason: row.reason,
     bannedOn: row.createdAt.toISOString().slice(0, 10),
-    expiresOn: row.expiresAt ? row.expiresAt.toISOString().slice(0, 10) : null,
+    expiresOn: row.expiresAt ? row.expiresAt.toISOString().slice(0, 16).replace('T', ' ') : null,
     expired: Boolean(row.expiresAt && row.expiresAt.getTime() <= now),
   }));
   return { bans, activeCount: bans.filter((ban) => !ban.expired).length };
