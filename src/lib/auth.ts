@@ -99,7 +99,7 @@ export const auth = betterAuth({
       const returned = c.context?.returned;
       const failed =
         returned == null ||
-        (typeof returned === 'object' && typeof (returned as { status?: unknown }).status === 'number');
+        (typeof returned === 'object' && typeof (returned as { statusCode?: unknown }).statusCode === 'number' && (returned as { statusCode: number }).statusCode >= 400);
       if (!failed) return;
       const h = c.headers ?? c.request?.headers;
       const ip = h ? ipFromHeaderList({ get: (name) => h.get(name) }) : null;
