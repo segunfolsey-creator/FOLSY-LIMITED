@@ -21,6 +21,7 @@ export const ORDER_STATUS_LABEL: Record<string, string> = {
   delivered: 'Delivered',
   cancelled: 'Cancelled',
   refunded: 'Refunded',
+  flagged: 'Flagged for review',
 };
 
 export const PAYMENT_LABEL: Record<string, string> = {

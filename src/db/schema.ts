@@ -271,6 +271,8 @@ export const orderStatus = pgEnum('order_status', [
   'delivered',
   'cancelled',
   'refunded',
+  /** Held for manual fraud review by the store owner. */
+  'flagged',
 ]);
 export const paymentMethod = pgEnum('payment_method', ['flutterwave', 'pay_on_delivery']);
 export const paymentStatus = pgEnum('payment_status', ['unpaid', 'paid', 'failed', 'refunded']);
@@ -303,6 +305,10 @@ export const order = pgTable(
     total: integer('total').notNull(),
     couponCode: text('coupon_code'),
     note: text('note'),
+    /** Client IP that placed the order, for fraud velocity checks. */
+    ip: text('ip'),
+    /** Fraud score (0-100) recorded when the order was placed. */
+    fraudScore: integer('fraud_score'),
     /** Random token that lets a guest view their own order confirmation. */
     accessToken: text('access_token')
       .notNull()

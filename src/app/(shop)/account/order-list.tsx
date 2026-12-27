@@ -33,7 +33,7 @@ export function OrderList({ orders }: { orders: Row[] }) {
             <span
               className={cn(
                 'w-fit rounded-full px-2.5 py-1 text-xs font-semibold',
-                o.status === 'delivered' ? 'bg-ok-wash text-ok' : o.status === 'cancelled' || o.status === 'refunded' ? 'bg-mist text-ink-soft' : o.status === 'pending_payment' ? 'bg-sale/10 text-sale' : 'bg-adire-wash text-adire',
+                o.status === 'delivered' ? 'bg-ok-wash text-ok' : o.status === 'cancelled' || o.status === 'refunded' ? 'bg-mist text-ink-soft' : o.status === 'pending_payment' ? 'bg-sale/10 text-sale' : o.status === 'flagged' ? 'bg-sale/20 text-sale' : 'bg-adire-wash text-adire',
               )}
             >
               {ORDER_STATUS_LABEL[o.status]}

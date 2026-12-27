@@ -67,6 +67,22 @@ export async function createPaymentLink(input: {
   return json.data.link;
 }
 
+/** Requests a full refund for a previously verified transaction (best effort). */
+export async function refundTransaction(transactionId: string): Promise<boolean> {
+  const res = await fetch(`${API}/transactions/${transactionId}/refunds`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key()}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({}),
+    cache: 'no-store',
+  });
+  const json = (await res.json().catch(() => null)) as { status?: string; message?: string } | null;
+  if (!res.ok || json?.status !== 'success') {
+    console.error('[flutterwave] refund failed:', json?.message ?? res.statusText, `(status: ${res.status})`);
+    return false;
+  }
+  return true;
+}
+
 export type VerifiedTransaction = {
   id: number;
   status: string;

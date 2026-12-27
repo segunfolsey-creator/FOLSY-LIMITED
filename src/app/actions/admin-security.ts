@@ -7,6 +7,8 @@ import { headers } from 'next/headers';
 import { eq } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { logger } from '@/lib/logger';
+import { order } from '@/db/schema';
+import { setOrderStatus } from '@/server/orders';
 
 type Result = { ok: boolean; message: string };
 
@@ -119,5 +121,52 @@ export async function unbanIp(id: string): Promise<Result> {
   } catch (error) {
     logger.error({ err: error, context: 'unbanIp' }, 'Failed to unban IP');
     return { ok: false, message: 'Failed to remove the ban. Please try again.' };
+  }
+}
+
+/** Releases a fraud-flagged order back into the normal flow. */
+export async function approveFlaggedOrder(orderId: string): Promise<Result> {
+  try {
+    const admin = await requireAdminUser();
+    if (!admin) return { ok: false, message: 'Unauthorized' };
+
+    const flagged = await db.query.order.findFirst({ where: eq(order.id, orderId) });
+    if (flagged?.status !== 'flagged') return { ok: false, message: 'Only flagged orders can be approved here.' };
+
+    await setOrderStatus(orderId, 'confirmed', 'Approved after fraud review');
+
+    revalidatePath('/admin/security');
+    revalidatePath('/admin/orders');
+    revalidatePath(`/admin/orders/${orderId}`);
+    revalidatePath('/admin');
+    return { ok: true, message: 'Order approved and customer notified.' };
+  } catch (error) {
+    logger.error({ err: error, context: 'approveFlaggedOrder' }, 'Failed to approve flagged order');
+    return { ok: false, message: 'Failed to approve the order. Please try again.' };
+  }
+}
+
+/** Cancels a fraud-flagged order, returning its items to stock. */
+export async function cancelFlaggedOrder(orderId: string): Promise<Result> {
+  try {
+    const admin = await requireAdminUser();
+    if (!admin) return { ok: false, message: 'Unauthorized' };
+
+    const flagged = await db.query.order.findFirst({ where: eq(order.id, orderId) });
+    if (flagged?.status !== 'flagged') return { ok: false, message: 'Only flagged orders can be cancelled here.' };
+
+    await setOrderStatus(orderId, 'cancelled', 'Cancelled after fraud review');
+    if (flagged.paymentStatus === 'paid') {
+      await db.update(order).set({ paymentStatus: 'refunded' }).where(eq(order.id, orderId));
+    }
+
+    revalidatePath('/admin/security');
+    revalidatePath('/admin/orders');
+    revalidatePath(`/admin/orders/${orderId}`);
+    revalidatePath('/admin');
+    return { ok: true, message: 'Order cancelled and customer notified.' };
+  } catch (error) {
+    logger.error({ err: error, context: 'cancelFlaggedOrder' }, 'Failed to cancel flagged order');
+    return { ok: false, message: 'Failed to cancel the order. Please try again.' };
   }
 }

@@ -1,17 +1,21 @@
 ﻿'use server';
 
-import { and, eq, gte, sql } from 'drizzle-orm';
+import { and, eq, gte, ne, sql } from 'drizzle-orm';
+import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { db } from '@/db';
-import { address, analyticsEvent, cart, cartItem, coupon, order, orderEvent, orderItem, product, productVariant } from '@/db/schema';
+import { address, analyticsEvent, cart, cartItem, coupon, order, orderEvent, orderItem, product, productVariant, user } from '@/db/schema';
 import { features, siteConfig } from '@/lib/config';
-import { createPaymentLink } from '@/lib/flutterwave';
+import { ipFromHeaderList, scoreFraud, type FraudResult } from '@/lib/fraud';
+import { formatNaira } from '@/lib/format';
+import { createPaymentLink, refundTransaction } from '@/lib/flutterwave';
 import { orderTotals } from '@/lib/pricing';
+import { sendSecurityAlert } from '@/lib/security-alerts';
 import { getSession } from '@/lib/session';
 import { NIGERIAN_STATES } from '@/lib/shipping';
 import { buildCartView, getCartId } from '@/server/cart';
-import { sendConfirmation } from '@/server/orders';
+import { cancelOrder, sendConfirmation } from '@/server/orders';
 import { captureEvent } from '@/lib/posthog';
 
 const phone = z
@@ -80,6 +84,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   });
 
   const shippingAddress = { fullName: d.fullName, phone: d.phone, line1: d.line1, line2: d.line2 ?? null, city: d.city, state: d.state };
+  const requestIp = ipFromHeaderList(await headers());
   let created: { id: string; number: string; accessToken: string };
 
   try {
@@ -114,6 +119,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
           total: totals.total,
           couponCode: view.coupon?.code ?? null,
           note: d.note ?? null,
+          ip: requestIp,
         })
         .returning({ id: order.id, number: order.number, accessToken: order.accessToken });
 
@@ -174,6 +180,80 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     order_total: totals.total,
     items_count: lines.reduce((s, l) => s + l.quantity, 0),
   }).catch(() => {});
+
+  // Fraud scoring: gather the order-history context, score, and persist the
+  // result. Any failure here must never block a legitimate order.
+  let fraud: FraudResult | null = null;
+  try {
+    const prior = await db
+      .select({ state: sql<string | null>`${order.shippingAddress} ->> 'state'` })
+      .from(order)
+      .where(and(eq(order.email, d.email), ne(order.id, created.id)))
+      .limit(50);
+    const [ipOrders] = await db
+      .select({ n: sql<number>`COUNT(*)::int` })
+      .from(order)
+      .where(
+        and(
+          requestIp ? eq(order.ip, requestIp) : sql`false`,
+          ne(order.id, created.id),
+          sql`${order.createdAt} > now() - interval '24 hours'`,
+        ),
+      );
+    const account = await db
+      .select({ createdAt: user.createdAt })
+      .from(user)
+      .where(eq(user.email, d.email))
+      .limit(1);
+
+    fraud = scoreFraud({
+      email: d.email,
+      total: totals.total,
+      phone: d.phone,
+      shippingLine1: d.line1,
+      shippingState: d.state,
+      ip: requestIp,
+      accountCreatedAt: account[0]?.createdAt ?? null,
+      priorOrderCount: prior.length,
+      priorStates: [...new Set(prior.map((p) => p.state).filter((s): s is string => Boolean(s)))],
+      ipOrdersLast24h: ipOrders?.n ?? 0,
+    });
+    await db.update(order).set({ fraudScore: fraud.score }).where(eq(order.id, created.id));
+  } catch (err) {
+    fraud = null;
+    console.error('[checkout] fraud scoring failed; order proceeds as normal', err);
+  }
+
+  // Medium risk: hold the order for Simon's review instead of confirming it.
+  if (fraud?.level === 'medium') {
+    await db.update(order).set({ status: 'flagged' }).where(eq(order.id, created.id));
+    await db.insert(orderEvent).values({
+      orderId: created.id,
+      status: 'flagged',
+      note: `Order flagged for fraud review — score: ${fraud.score}`,
+    });
+    redirect(`/order/${created.number}?t=${created.accessToken}&placed=1`);
+  }
+
+  // High risk: cancel immediately, refund anything already captured, alert Simon.
+  if (fraud?.level === 'high') {
+    const placedOrder = await db.query.order.findFirst({ where: eq(order.id, created.id) });
+    const paid = placedOrder?.paymentStatus === 'paid';
+    await cancelOrder(created.id, `Cancelled automatically — fraud score: ${fraud.score}`, paid ? 'refunded' : undefined);
+    if (paid && placedOrder?.paymentReference) {
+      void refundTransaction(placedOrder.paymentReference).catch((err) => console.error('[checkout] refund failed', err));
+    }
+    await sendSecurityAlert('High-risk order cancelled', [
+      `Order ${created.number} was cancelled automatically by fraud scoring.`,
+      `Customer email: ${d.email}`,
+      `Order total: ${formatNaira(totals.total)}`,
+      `Client IP: ${requestIp ?? 'unknown'}`,
+      `Fraud score: ${fraud.score}/100`,
+      `Risk signals: ${fraud.reasons.join('; ') || 'none recorded'}`,
+      'Review the customer in the admin Orders page before accepting any retry.',
+    ]);
+    return { error: 'We couldn’t complete this order. If you believe this is a mistake, please contact support@folsylimited.com.' };
+  }
 
   if (d.paymentMethod === 'flutterwave') {    let link: string;
     try {

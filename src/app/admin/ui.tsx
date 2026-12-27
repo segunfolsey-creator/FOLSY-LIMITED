@@ -29,7 +29,17 @@ export function StatusPill({ status }: { status: string }) {
     <span
       className={cn(
         'inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap',
-        status === 'delivered' ? 'bg-ok-wash text-ok' : status === 'cancelled' || status === 'refunded' ? 'bg-mist-deep text-ink-soft' : status === 'pending_payment' ? 'bg-sale/10 text-sale' : status === 'shipped' ? 'bg-danfo/25 text-night' : 'bg-adire-wash text-adire',
+        status === 'delivered'
+          ? 'bg-ok-wash text-ok'
+          : status === 'cancelled' || status === 'refunded'
+            ? 'bg-mist-deep text-ink-soft'
+            : status === 'pending_payment'
+              ? 'bg-sale/10 text-sale'
+              : status === 'flagged'
+                ? 'bg-sale/20 text-sale'
+                : status === 'shipped'
+                  ? 'bg-danfo/25 text-night'
+                  : 'bg-adire-wash text-adire',
       )}
     >
       {ORDER_STATUS_LABEL[status] ?? status}

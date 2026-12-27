@@ -1,4 +1,7 @@
 ﻿import Link from 'next/link';
+import { eq, sql } from 'drizzle-orm';
+import { db } from '@/db';
+import { order } from '@/db/schema';
 import { RevenueChart } from '@/components/admin/revenue-chart';
 import { cn, formatDateTime, formatNaira } from '@/lib/format';
 import { requireAdmin } from '@/lib/session';
@@ -28,12 +31,26 @@ function Change({ value }: { value: number | null }) {
 
 export default async function AdminHome() {
   await expireStaleOrders();
-  const [admin, d] = await Promise.all([requireAdmin(), getDashboard(30)]);
+  const [admin, d, [flaggedCount]] = await Promise.all([
+    requireAdmin(),
+    getDashboard(30),
+    db.select({ n: sql<number>`COUNT(*)::int` }).from(order).where(eq(order.status, 'flagged')),
+  ]);
+  const flagged = flaggedCount?.n ?? 0;
   const firstName = admin.name.split(' ')[0] || 'Boss';
   const isOwner = admin.email.toLowerCase() === OWNER_EMAIL;
 
   return (
     <div className="space-y-6">
+      {flagged > 0 && (
+        <Link
+          href="/admin/security"
+          className="block rounded-sm border border-sale bg-sale/10 px-5 py-4 text-sm font-semibold text-sale"
+        >
+          🚨 {flagged} order{flagged === 1 ? '' : 's'} flagged for fraud review — approve or cancel {' '}
+          {flagged === 1 ? 'it' : 'them'} now.
+        </Link>
+      )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           {isOwner ? (
