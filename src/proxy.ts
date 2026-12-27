@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { neon } from '@neondatabase/serverless';
 import { getSessionCookie } from 'better-auth/cookies';
 import { rateLimiters, getClientIdentifier, getClientIp } from '@/lib/rate-limit';
+import { countRecentFailures } from '@/lib/fraud-counters';
 import { sendSecurityAlert } from '@/lib/security-alerts';
 
 const BAN_MESSAGE =
@@ -58,9 +59,14 @@ async function isIpBanned(ip: string): Promise<boolean> {
 }
 
 /* ─────────────── Automated threat detection ───────────────
-   Sliding-window counters per client IP, kept in memory with the same shape
-   as the ban cache above. Crossing a threshold writes an auto-ban straight to
-   the banned_ip table over the Neon HTTP client, so Simon never has to act. */
+   Rate limiting is tracked in memory with the same shape as the ban cache
+   above. The checkout-abuse and credential-stuffing rules count only failed
+   attempts: server code (the checkout action and the auth hook) records each
+   failure as a row in `ip_attempt`, and the middleware counts those rows per
+   IP inside the rule window over the Neon HTTP client. Successful checkouts
+   and sign-ins are never recorded, so legitimate customers behind shared
+   carrier-grade NAT cannot trip the rules. Crossing a threshold writes an
+   auto-ban straight to the banned_ip table, so Simon never has to act. */
 
 const RULES = {
   rateLimit: { max: 60, windowMs: 60_000, banMs: 3_600_000, reason: 'Auto: rate limit exceeded' },
@@ -75,8 +81,6 @@ const AUTO_BAN_ATTACK_ALERT_COOLDOWN_MS = 3_600_000;
 
 const COUNTER_MAX_ENTRIES = 10_000;
 const requestHits = new Map<string, number[]>();
-const checkoutAttempts = new Map<string, number[]>();
-const loginAttempts = new Map<string, number[]>();
 const autoBanTimestamps: number[] = [];
 let lastAttackAlertAt = 0;
 
@@ -102,10 +106,19 @@ async function autoBan(ip: string, reason: string, banMs: number): Promise<void>
 
   try {
     const sql = neon(process.env.DATABASE_URL!);
+    // An active ban for the same reason keeps its original expiry, so a burst
+    // of further hits cannot keep sliding the block forward indefinitely.
     await sql`
       insert into banned_ip (id, ip, reason, expires_at)
       values (${crypto.randomUUID()}, ${ip}, ${reason}, ${new Date(now + banMs).toISOString()})
-      on conflict (ip) do update set reason = excluded.reason, expires_at = excluded.expires_at, created_at = now()
+      on conflict (ip) do update set
+        reason = excluded.reason,
+        expires_at = case
+          when banned_ip.reason = excluded.reason and (banned_ip.expires_at is null or banned_ip.expires_at > now())
+          then banned_ip.expires_at
+          else excluded.expires_at
+        end,
+        created_at = now()
     `;
     console.warn(`[proxy] auto-banned ${ip}: ${reason}`);
   } catch (error) {
@@ -141,13 +154,21 @@ async function detectThreats(ip: string, pathname: string, method: string): Prom
     await autoBan(ip, RULES.rateLimit.reason, RULES.rateLimit.banMs);
     return RULES.rateLimit.reason;
   }
-  if (isCheckoutAttempt(pathname, method) && recordHit(checkoutAttempts, ip, RULES.checkout.windowMs) > RULES.checkout.max) {
-    await autoBan(ip, RULES.checkout.reason, RULES.checkout.banMs);
-    return RULES.checkout.reason;
+  // Abuse rules fire on failed attempts only; the failure rows are written by
+  // the checkout action and the auth failure hook, not by this middleware.
+  if (isCheckoutAttempt(pathname, method)) {
+    const failures = await countRecentFailures(ip, 'checkout_failed', RULES.checkout.windowMs);
+    if (failures > RULES.checkout.max) {
+      await autoBan(ip, RULES.checkout.reason, RULES.checkout.banMs);
+      return RULES.checkout.reason;
+    }
   }
-  if (isLoginAttempt(pathname, method) && recordHit(loginAttempts, ip, RULES.login.windowMs) > RULES.login.max) {
-    await autoBan(ip, RULES.login.reason, RULES.login.banMs);
-    return RULES.login.reason;
+  if (isLoginAttempt(pathname, method)) {
+    const failures = await countRecentFailures(ip, 'login_failed', RULES.login.windowMs);
+    if (failures > RULES.login.max) {
+      await autoBan(ip, RULES.login.reason, RULES.login.banMs);
+      return RULES.login.reason;
+    }
   }
   return null;
 }

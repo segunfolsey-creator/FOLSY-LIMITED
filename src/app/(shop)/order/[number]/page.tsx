@@ -23,14 +23,17 @@ export default async function OrderPage(props: PageProps<'/order/[number]'>) {
 
   const placed = sp.placed === '1';
   const payment = typeof sp.payment === 'string' ? sp.payment : null;
-  const unpaidOnline = o.paymentMethod === 'flutterwave' && o.paymentStatus !== 'paid' && o.status !== 'cancelled';
+  // Flagged orders are held for fraud review: no self-serve payment until
+  // Simon approves them, so the review gate cannot be bypassed.
+  const unpaidOnline =
+    o.paymentMethod === 'flutterwave' && o.paymentStatus !== 'paid' && o.status !== 'cancelled' && o.status !== 'flagged';
   const stepIndex = STEPS.indexOf(o.status as (typeof STEPS)[number]);
   const delivery = DELIVERY_OPTIONS.find((d) => d.id === o.deliveryMethod);
   const a = o.shippingAddress;
 
   return (
     <div className="container-x max-w-5xl pt-8">
-      {placed && !unpaidOnline ? (
+      {placed && !unpaidOnline && o.status !== 'flagged' ? (
         <header className="overflow-hidden rounded-xs bg-night text-white">
           <div className="danfo-stripe h-3.5" aria-hidden />
           <div className="flex flex-col gap-6 p-8 sm:flex-row sm:items-center">
@@ -44,6 +47,14 @@ export default async function OrderPage(props: PageProps<'/order/[number]'>) {
               </p>
             </div>
           </div>
+        </header>
+      ) : o.status === 'flagged' ? (
+        <header className="rounded-xs border border-line bg-mist p-6">
+          <h1 className="text-3xl font-extrabold font-wide">We’ve received your order</h1>
+          <p className="mt-2 text-sm text-ink-soft">
+            Order <b>{o.number}</b> is going through a quick security check. We’ll email {o.email} as soon as it’s
+            confirmed — no action is needed from you. {o.paymentStatus === 'paid' ? 'Your payment is safe and will be refunded if the order is cancelled.' : 'You haven’t been charged.'}
+          </p>
         </header>
       ) : (
         <header>

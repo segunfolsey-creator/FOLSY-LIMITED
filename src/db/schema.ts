@@ -115,6 +115,20 @@ export const bannedIp = pgTable('banned_ip', {
   expiresAt: timestamp('expires_at', { withTimezone: true }),
   createdAt: createdAt(),
 });
+/* Failed-attempt counters backing the automated checkout-abuse and
+   credential-stuffing rules. Rows are written only when an attempt actually
+   fails (never on success), and the middleware counts them per IP and window,
+   so the shared database is the source of truth across instances. */
+export const ipAttempt = pgTable(
+  'ip_attempt',
+  {
+    id: id(),
+    ip: text('ip').notNull(),
+    kind: text('kind').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('ip_attempt_lookup_idx').on(t.ip, t.kind, t.createdAt)],
+);
 
 /* ───────────────────────────── Catalog ───────────────────────────── */
 
@@ -702,4 +716,5 @@ export type ServiceCategory = (typeof serviceCategory.enumValues)[number];
 export type SourcingRequestStatus = (typeof sourcingRequestStatus.enumValues)[number];
 export type DeliveryTracking = typeof deliveryTracking.$inferSelect;
 export type BannedIp = typeof bannedIp.$inferSelect;
+export type IpAttempt = typeof ipAttempt.$inferSelect;
 export type DeliveryLocationHistory = typeof deliveryLocationHistory.$inferSelect;

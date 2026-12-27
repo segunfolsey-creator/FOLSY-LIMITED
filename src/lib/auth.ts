@@ -3,10 +3,13 @@ import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { nextCookies } from 'better-auth/next-js';
 import { admin } from 'better-auth/plugins';
+import { createAuthMiddleware } from 'better-auth/api';
 import { db } from '@/db';
 import * as schema from '@/db/schema';
 import { features, siteConfig } from './config';
 import { passwordResetEmail, sendEmail } from './email';
+import { ipFromHeaderList } from './fraud';
+import { recordFailedAttempt } from './fraud-counters';
 
 const adminEmail = process.env.ADMIN_EMAIL?.toLowerCase();
 
@@ -80,6 +83,28 @@ export const auth = betterAuth({
         },
       },
     },
+  },
+  hooks: {
+    // Feed failed password sign-ins into the shared credential-stuffing counter
+    // (successful sign-ins are never recorded). Best effort: an unreachable
+    // counter must never break sign-in.
+    after: createAuthMiddleware(async (ctx) => {
+      const c = ctx as unknown as {
+        path?: string;
+        headers?: Headers;
+        request?: { headers?: Headers };
+        context?: { returned?: unknown };
+      };
+      if (c.path !== '/sign-in/email') return;
+      const returned = c.context?.returned;
+      const failed =
+        returned == null ||
+        (typeof returned === 'object' && typeof (returned as { status?: unknown }).status === 'number');
+      if (!failed) return;
+      const h = c.headers ?? c.request?.headers;
+      const ip = h ? ipFromHeaderList({ get: (name) => h.get(name) }) : null;
+      await recordFailedAttempt(ip, 'login_failed');
+    }),
   },
   plugins: [admin({ defaultRole: 'customer', adminRoles: ['admin'] }), nextCookies()],
 });

@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { order, orderEvent, product, productVariant, type OrderStatus } from '@/db/schema';
 import { siteConfig } from '@/lib/config';
@@ -43,12 +43,30 @@ export async function sendConfirmation(orderId: string) {
   );
 }
 
-/** Idempotently marks an online-paid order as paid and confirmed. */
+/** Idempotently marks an online-paid order as paid and confirmed.
+ *  Fraud-flagged orders stay flagged: the payment is recorded (and can be
+ *  refunded) but the status only leaves review through Simon's approval, so
+ *  paying cannot bypass the fraud gate. */
 export async function markOrderPaid(orderNumber: string, reference: string, amount: number) {
   const o = await db.query.order.findFirst({ where: eq(order.number, orderNumber) });
   if (!o) return { ok: false as const, reason: 'not_found' };
   if (o.paymentStatus === 'paid') return { ok: true as const, order: o };
   if (amount < o.total) return { ok: false as const, reason: 'amount_mismatch' };
+
+  if (o.status === 'flagged') {
+    await db.transaction(async (tx) => {
+      await tx
+        .update(order)
+        .set({ paymentStatus: 'paid', paymentReference: reference })
+        .where(and(eq(order.id, o.id), eq(order.paymentStatus, 'unpaid')));
+      await tx.insert(orderEvent).values({
+        orderId: o.id,
+        status: 'flagged',
+        note: 'Payment received — order still awaiting fraud review',
+      });
+    });
+    return { ok: true as const, order: o };
+  }
 
   await db.transaction(async (tx) => {
     await tx
@@ -108,12 +126,20 @@ export async function setOrderStatus(orderId: string, status: OrderStatus, note?
 }
 
 
-/** Cancels online-payment orders left unpaid for more than 24 hours and releases their stock. */
+/** Cancels online-payment orders left unpaid for more than 24 hours and releases their stock.
+ *  Unpaid fraud-flagged orders expire the same way, so a held review never
+ *  reserves stock forever; flagged orders that were paid stay in review. */
 export async function expireStaleOrders() {
   const stale = await db
     .select({ id: order.id })
     .from(order)
-    .where(and(eq(order.status, 'pending_payment'), sql`${order.createdAt} < now() - interval '24 hours'`))
+    .where(
+      and(
+        inArray(order.status, ['pending_payment', 'flagged']),
+        eq(order.paymentStatus, 'unpaid'),
+        sql`${order.createdAt} < now() - interval '24 hours'`,
+      ),
+    )
     .limit(50);
   for (const o of stale) await cancelOrder(o.id, 'Payment not received within 24 hours', 'failed');
 }

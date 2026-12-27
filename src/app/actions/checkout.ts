@@ -8,6 +8,7 @@ import { db } from '@/db';
 import { address, analyticsEvent, cart, cartItem, coupon, order, orderEvent, orderItem, product, productVariant, user } from '@/db/schema';
 import { features, siteConfig } from '@/lib/config';
 import { ipFromHeaderList, scoreFraud, type FraudResult } from '@/lib/fraud';
+import { recordFailedAttempt } from '@/lib/fraud-counters';
 import { formatNaira } from '@/lib/format';
 import { createPaymentLink, refundTransaction } from '@/lib/flutterwave';
 import { orderTotals } from '@/lib/pricing';
@@ -53,6 +54,7 @@ function newOrderNumber() {
 
 export async function placeOrder(_prev: CheckoutState, formData: FormData): Promise<CheckoutState> {
   const session = await getSession();
+  const requestIp = ipFromHeaderList(await headers());
   const raw = Object.fromEntries(formData) as Record<string, string>;
   const parsed = schema.safeParse({
     ...raw,
@@ -64,17 +66,19 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
     for (const i of parsed.error.issues) fieldErrors[String(i.path[0])] ??= i.message;
-    return { error: 'Some details need attention.', fieldErrors };
+    return checkoutFailed(requestIp, 'Some details need attention.', fieldErrors);
   }
   const d = parsed.data;
 
   const cartId = await getCartId(false);
-  if (!cartId) return { error: 'Your bag is empty.' };
+  if (!cartId) return checkoutFailed(requestIp, 'Your bag is empty.');
   const view = await buildCartView(cartId);
   const lines = view.items.filter((l) => l.stock > 0);
-  if (!lines.length) return { error: 'The items in your bag are no longer available.' };
+  if (!lines.length) return checkoutFailed(requestIp, 'The items in your bag are no longer available.');
   const short = lines.find((l) => l.quantity > l.stock);
-  if (short) return { error: `Only ${short.stock} of ${short.name} (${short.size}) left. Update your bag and try again.` };
+  if (short) {
+    return checkoutFailed(requestIp, `Only ${short.stock} of ${short.name} (${short.size}) left. Update your bag and try again.`);
+  }
 
   const totals = orderTotals({
     subtotal: view.subtotal,
@@ -84,7 +88,6 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   });
 
   const shippingAddress = { fullName: d.fullName, phone: d.phone, line1: d.line1, line2: d.line2 ?? null, city: d.city, state: d.state };
-  const requestIp = ipFromHeaderList(await headers());
   let created: { id: string; number: string; accessToken: string };
 
   try {
@@ -159,9 +162,11 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     });
   } catch (err) {
     const msg = err instanceof Error ? err.message : '';
-    if (msg.startsWith('STOCK:')) return { error: `${msg.slice(6)} just sold out. We’ve updated your bag — please review it.` };
+    if (msg.startsWith('STOCK:')) {
+      return checkoutFailed(requestIp, `${msg.slice(6)} just sold out. We’ve updated your bag — please review it.`);
+    }
     console.error('[checkout] order failed', err);
-    return { error: 'We couldn’t place your order. Nothing has been charged — please try again.' };
+    return checkoutFailed(requestIp, 'We couldn’t place your order. Nothing has been charged — please try again.');
   }
 
   // Fire-and-forget order_placed analytics
@@ -252,7 +257,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
       `Risk signals: ${fraud.reasons.join('; ') || 'none recorded'}`,
       'Review the customer in the admin Orders page before accepting any retry.',
     ]);
-    return { error: 'We couldn’t complete this order. If you believe this is a mistake, please contact support@folsylimited.com.' };
+    return checkoutFailed(requestIp, 'We couldn’t complete this order. If you believe this is a mistake, please contact support@folsylimited.com.');
   }
 
   if (d.paymentMethod === 'flutterwave') {    let link: string;
@@ -266,6 +271,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
       });
     } catch (err) {
       console.error('[checkout] payment link failed', err);
+      await recordFailedAttempt(requestIp, 'checkout_failed');
       redirect(`/order/${created.number}?t=${created.accessToken}&payment=retry`);
     }
     redirect(link);
@@ -275,10 +281,23 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   redirect(`/order/${created.number}?t=${created.accessToken}&placed=1`);
 }
 
+/** Reports a failed checkout attempt to the shared abuse counter, then returns the error state. */
+async function checkoutFailed(ip: string | null, error: string, fieldErrors?: Record<string, string>): Promise<CheckoutState> {
+  await recordFailedAttempt(ip, 'checkout_failed');
+  return fieldErrors ? { error, fieldErrors } : { error };
+}
+
 /** Starts (or restarts) online payment for an unpaid order the viewer can access. */
 export async function retryPayment(number: string, token: string): Promise<{ error?: string; link?: string }> {
   const o = await db.query.order.findFirst({ where: eq(order.number, number) });
-  if (!o || o.accessToken !== token || o.paymentStatus === 'paid' || o.status === 'cancelled' || !features.flutterwave) {
+  if (
+    !o ||
+    o.accessToken !== token ||
+    o.paymentStatus === 'paid' ||
+    o.status === 'cancelled' ||
+    o.status === 'flagged' ||
+    !features.flutterwave
+  ) {
     return { error: 'This order can\u2019t be paid online.' };
   }
   try {
