@@ -104,6 +104,18 @@ export const rateLimit = pgTable('rate_limit', {
   lastRequest: bigint('last_request', { mode: 'number' }).notNull(),
 });
 
+/* ───────────────────────── Security: IP bans ───────────────────────── */
+
+export const bannedIp = pgTable('banned_ip', {
+  id: id(),
+  ip: text('ip').notNull().unique(),
+  reason: text('reason').notNull(),
+  bannedBy: text('banned_by').references(() => user.id, { onDelete: 'set null' }),
+  /** Null means the ban is permanent. */
+  expiresAt: timestamp('expires_at', { withTimezone: true }),
+  createdAt: createdAt(),
+});
+
 /* ───────────────────────────── Catalog ───────────────────────────── */
 
 export const productStatus = pgEnum('product_status', ['draft', 'active', 'archived']);
@@ -683,4 +695,5 @@ export type SourcingMessage = typeof sourcingMessage.$inferSelect;
 export type ServiceCategory = (typeof serviceCategory.enumValues)[number];
 export type SourcingRequestStatus = (typeof sourcingRequestStatus.enumValues)[number];
 export type DeliveryTracking = typeof deliveryTracking.$inferSelect;
+export type BannedIp = typeof bannedIp.$inferSelect;
 export type DeliveryLocationHistory = typeof deliveryLocationHistory.$inferSelect;
