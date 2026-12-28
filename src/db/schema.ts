@@ -684,6 +684,7 @@ export const analyticsEvent = pgTable(
     sessionId: text('session_id').notNull(),
     country: text('country'),
     city: text('city'),
+    ip: text('ip'),
     referrer: text('referrer'),
     metadata: jsonb('metadata'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -692,6 +693,7 @@ export const analyticsEvent = pgTable(
     index('analytics_event_type_idx').on(t.eventType, t.createdAt),
     index('analytics_event_product_idx').on(t.productId),
     index('analytics_session_idx').on(t.sessionId),
+    index('analytics_event_ip_idx').on(t.ip),
   ],
 );
 

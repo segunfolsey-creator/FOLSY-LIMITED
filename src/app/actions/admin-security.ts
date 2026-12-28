@@ -1,10 +1,10 @@
 'use server';
 
 import { db } from '@/db';
-import { bannedIp } from '@/db/schema';
+import { analyticsEvent, bannedIp, ipAttempt } from '@/db/schema';
 import { auth } from '@/lib/auth';
 import { headers } from 'next/headers';
-import { eq } from 'drizzle-orm';
+import { and, count, eq, gte } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { logger } from '@/lib/logger';
 import { order } from '@/db/schema';
@@ -99,6 +99,7 @@ export async function banIp(ip: string, reason: string, expiresAt?: string): Pro
     }
 
     revalidatePath('/admin/security');
+    revalidatePath('/admin');
     return { ok: true, message: `${cleanIp} is now blocked.` };
   } catch (error) {
     if ((error as { code?: string }).code === '23505') {
@@ -117,6 +118,7 @@ export async function unbanIp(id: string): Promise<Result> {
     await db.delete(bannedIp).where(eq(bannedIp.id, id));
 
     revalidatePath('/admin/security');
+    revalidatePath('/admin');
     return { ok: true, message: 'Ban removed.' };
   } catch (error) {
     logger.error({ err: error, context: 'unbanIp' }, 'Failed to unban IP');
@@ -168,5 +170,46 @@ export async function cancelFlaggedOrder(orderId: string): Promise<Result> {
   } catch (error) {
     logger.error({ err: error, context: 'cancelFlaggedOrder' }, 'Failed to cancel flagged order');
     return { ok: false, message: 'Failed to cancel the order. Please try again.' };
+  }
+}
+
+export async function lookupIp(ip: string): Promise<{
+  banned: boolean;
+  banId: string | null;
+  banReason: string | null;
+  banExpires: string | null;
+  orderCount30d: number;
+  analyticsCount7d: number;
+  failedAttemptCount: number;
+}> {
+  const zero = { banned: false, banId: null, banReason: null, banExpires: null, orderCount30d: 0, analyticsCount7d: 0, failedAttemptCount: 0 };
+  try {
+    const admin = await requireAdminUser();
+    if (!admin) return zero;
+
+    const now = Date.now();
+    const thirty = new Date(now - 30 * 24 * 60 * 60 * 1000);
+    const seven = new Date(now - 7 * 24 * 60 * 60 * 1000);
+
+    const [banRows, orderRows, analyticsRows, attemptRows] = await Promise.all([
+      db.select().from(bannedIp).where(eq(bannedIp.ip, ip)).limit(1),
+      db.select({ n: count() }).from(order).where(and(eq(order.ip, ip), gte(order.createdAt, thirty))),
+      db.select({ n: count() }).from(analyticsEvent).where(and(eq(analyticsEvent.ip, ip), gte(analyticsEvent.createdAt, seven))),
+      db.select({ n: count() }).from(ipAttempt).where(eq(ipAttempt.ip, ip)),
+    ]);
+
+    const ban = banRows[0] ?? null;
+    return {
+      banned: !!ban,
+      banId: ban?.id ?? null,
+      banReason: ban?.reason ?? null,
+      banExpires: ban?.expiresAt?.toISOString() ?? null,
+      orderCount30d: orderRows[0]?.n ?? 0,
+      analyticsCount7d: analyticsRows[0]?.n ?? 0,
+      failedAttemptCount: attemptRows[0]?.n ?? 0,
+    };
+  } catch (error) {
+    logger.error({ err: error, context: 'lookupIp' }, 'Failed to look up IP');
+    return zero;
   }
 }

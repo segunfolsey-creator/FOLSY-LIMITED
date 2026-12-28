@@ -10,6 +10,7 @@ type Event = {
   productId: string | null;
   country: string | null;
   city: string | null;
+  ip: string | null;
   sessionId: string;
   createdAt: string;
   metadata: unknown;
@@ -33,6 +34,7 @@ export function AnalyticsLiveFeed({ events }: { events: Event[] }) {
               <th className="px-4 py-2.5 text-left font-semibold text-ink-soft">Event</th>
               <th className="px-4 py-2.5 text-left font-semibold text-ink-soft">Path / details</th>
               <th className="px-4 py-2.5 text-left font-semibold text-ink-soft">Country / city</th>
+              <th className="px-4 py-2.5 text-left font-semibold text-ink-soft">IP</th>
               <th className="px-4 py-2.5 text-left font-semibold text-ink-soft">Session</th>
               <th className="px-4 py-2.5 text-right font-semibold text-ink-soft">Time</th>
             </tr>
@@ -45,6 +47,7 @@ export function AnalyticsLiveFeed({ events }: { events: Event[] }) {
                   {e.path ?? (e.metadata ? JSON.stringify(e.metadata).slice(0, 60) : '—')}
                 </td>
                 <td className="px-4 py-2.5">{[e.country, e.city].filter(Boolean).join(', ') || '—'}</td>
+                <td className="px-4 py-2.5 font-mono text-xs text-ink-faint">{e.ip ?? '—'}</td>
                 <td className="px-4 py-2.5 font-mono text-xs text-ink-faint">{e.sessionId.slice(0, 8)}&hellip;</td>
                 <td className="px-4 py-2.5 text-right tabular text-xs text-ink-soft">
                   {new Date(e.createdAt).toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit', second: '2-digit' as const })}
@@ -52,7 +55,7 @@ export function AnalyticsLiveFeed({ events }: { events: Event[] }) {
               </tr>
             ))}
             {events.length === 0 && (
-              <tr><td colSpan={5} className="px-4 py-10 text-center text-ink-soft">No events yet.</td></tr>
+              <tr><td colSpan={6} className="px-4 py-10 text-center text-ink-soft">No events yet.</td></tr>
             )}
           </tbody>
         </table>

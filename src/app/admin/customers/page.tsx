@@ -1,8 +1,9 @@
-import { desc, ilike, or, sql } from 'drizzle-orm';
+import { desc, ilike, inArray, or, sql } from 'drizzle-orm';
 import { db } from '@/db';
-import { order, user } from '@/db/schema';
+import { analyticsEvent, bannedIp, order, user } from '@/db/schema';
 import { cn, formatDate, formatNaira } from '@/lib/format';
 import { PageHeader, td, th } from '../ui';
+import { CustomerIpBan } from './customer-ip-ban';
 
 export const metadata = { title: 'Customers' };
 
@@ -19,11 +20,19 @@ export default async function Customers(props: PageProps<'/admin/customers'>) {
       createdAt: user.createdAt,
       orders: sql<number>`(SELECT COUNT(*)::int FROM ${order} WHERE ${order.userId} = "user"."id" AND ${order.status} NOT IN ('cancelled','pending_payment'))`,
       spent: sql<number>`(SELECT COALESCE(SUM(${order.total}),0)::int FROM ${order} WHERE ${order.userId} = "user"."id" AND ${order.status} NOT IN ('cancelled','pending_payment','refunded'))`,
+      lastIp: sql<string | null>`(SELECT ae.ip FROM ${analyticsEvent} ae WHERE ae.user_id = "user"."id" AND ae.ip IS NOT NULL ORDER BY ae.created_at DESC LIMIT 1)`,
     })
     .from(user)
     .where(q ? or(ilike(user.name, `%${q}%`), ilike(user.email, `%${q}%`)) : undefined)
     .orderBy(desc(user.createdAt))
     .limit(200);
+
+  const ips = rows.map((r) => r.lastIp).filter(Boolean) as string[];
+  const bannedIps = ips.length
+    ? await db.select({ ip: bannedIp.ip, id: bannedIp.id }).from(bannedIp).where(inArray(bannedIp.ip, ips))
+    : [];
+  const bannedIpSet = new Set(bannedIps.map((b) => b.ip));
+  const banIdByIp = Object.fromEntries(bannedIps.map((b) => [b.ip, b.id]));
   return (
     <div>
       <PageHeader title="Customers">
@@ -35,7 +44,7 @@ export default async function Customers(props: PageProps<'/admin/customers'>) {
       <div className="overflow-x-auto rounded-sm border border-line bg-paper">
         <table className="w-full min-w-[700px] text-sm">
           <thead className="border-b border-line">
-            <tr><th className={th}>Customer</th><th className={th}>Phone</th><th className={th}>Joined</th><th className={cn(th, 'text-right')}>Orders</th><th className={cn(th, 'text-right')}>Spent</th></tr>
+            <tr><th className={th}>Customer</th><th className={th}>Phone</th><th className={th}>Joined</th><th className={cn(th, 'text-right')}>Orders</th><th className={cn(th, 'text-right')}>Spent</th><th className={th}>Last IP</th></tr>
           </thead>
           <tbody className="divide-y divide-line">
             {rows.map((c) => (
@@ -50,9 +59,20 @@ export default async function Customers(props: PageProps<'/admin/customers'>) {
                 <td className={cn(td, 'text-ink-soft')}>{formatDate(c.createdAt)}</td>
                 <td className={cn(td, 'text-right tabular')}>{c.orders}</td>
                 <td className={cn(td, 'text-right font-semibold tabular')}>{formatNaira(c.spent)}</td>
+                <td className={td}>
+                  {c.lastIp ? (
+                    <CustomerIpBan
+                      ip={c.lastIp}
+                      isBanned={bannedIpSet.has(c.lastIp)}
+                      banId={banIdByIp[c.lastIp] ?? null}
+                    />
+                  ) : (
+                    <span className="text-ink-faint text-xs">—</span>
+                  )}
+                </td>
               </tr>
             ))}
-            {rows.length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-ink-soft">No customers match.</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={6} className="px-4 py-10 text-center text-ink-soft">No customers match.</td></tr>}
           </tbody>
         </table>
       </div>

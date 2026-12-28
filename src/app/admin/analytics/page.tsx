@@ -94,6 +94,7 @@ export default async function AnalyticsPage() {
       productId: analyticsEvent.productId,
       country: analyticsEvent.country,
       city: analyticsEvent.city,
+      ip: analyticsEvent.ip,
       sessionId: analyticsEvent.sessionId,
       createdAt: analyticsEvent.createdAt,
       metadata: analyticsEvent.metadata,

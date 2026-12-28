@@ -18,6 +18,7 @@ export async function POST(req: NextRequest) {
     const country = reqHeaders.get('CF-IPCountry') ?? reqHeaders.get('X-Vercel-IP-Country') ?? null;
     const city = reqHeaders.get('X-Vercel-IP-City') ?? null;
     const referrer = reqHeaders.get('referer') ?? null;
+    const ip = reqHeaders.get('CF-Connecting-IP') ?? reqHeaders.get('X-Real-IP') ?? reqHeaders.get('X-Forwarded-For')?.split(',')[0]?.trim() ?? null;
 
     const jar = await cookies();
     let sessionId = jar.get('folsy_sid')?.value ?? null;
@@ -38,6 +39,7 @@ export async function POST(req: NextRequest) {
       sessionId,
       country,
       city,
+      ip,
       referrer,
       metadata: body.metadata ?? null,
     });

@@ -1,8 +1,9 @@
 ﻿import Link from 'next/link';
-import { eq, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, sql } from 'drizzle-orm';
 import { db } from '@/db';
-import { order } from '@/db/schema';
+import { analyticsEvent, bannedIp, order } from '@/db/schema';
 import { RevenueChart } from '@/components/admin/revenue-chart';
+import { RecentVisitorIps } from '@/components/admin/recent-visitor-ips';
 import { cn, formatDateTime, formatNaira } from '@/lib/format';
 import { requireAdmin } from '@/lib/session';
 import { getDashboard } from '@/server/admin';
@@ -31,11 +32,34 @@ function Change({ value }: { value: number | null }) {
 
 export default async function AdminHome() {
   await expireStaleOrders();
-  const [admin, d, [flaggedCount]] = await Promise.all([
+  const [admin, d, [flaggedCount], recentIpRows] = await Promise.all([
     requireAdmin(),
     getDashboard(30),
     db.select({ n: sql<number>`COUNT(*)::int` }).from(order).where(eq(order.status, 'flagged')),
+    db
+      .select({
+        ip: analyticsEvent.ip,
+        country: analyticsEvent.country,
+        count: sql<number>`COUNT(*)::int`,
+      })
+      .from(analyticsEvent)
+      .where(and(
+        gte(analyticsEvent.createdAt, new Date(Date.now() - 60 * 60 * 1000)),
+        sql`${analyticsEvent.ip} IS NOT NULL`,
+      ))
+      .groupBy(analyticsEvent.ip, analyticsEvent.country)
+      .orderBy(desc(sql`COUNT(*)`))
+      .limit(10),
   ]);
+
+  const recentIps = recentIpRows as { ip: string | null; country: string | null; count: number }[];
+  const ipsToCheck = recentIps.map((r) => r.ip).filter(Boolean) as string[];
+  const bannedRows = ipsToCheck.length
+    ? await db.select({ ip: bannedIp.ip, id: bannedIp.id }).from(bannedIp).where(inArray(bannedIp.ip, ipsToCheck))
+    : [];
+  const bannedIpList = bannedRows.map((b) => b.ip);
+  const banIdByIp = Object.fromEntries(bannedRows.map((b) => [b.ip, b.id]));
+
   const flagged = flaggedCount?.n ?? 0;
   const firstName = admin.name.split(' ')[0] || 'Boss';
   const isOwner = admin.email.toLowerCase() === OWNER_EMAIL;
@@ -144,6 +168,9 @@ export default async function AdminHome() {
                 </li>
               ))}
             </ol>
+          </Panel>
+          <Panel title="Recent visitor IPs" action={<span className="text-xs text-ink-soft">Last hour</span>}>
+            <RecentVisitorIps visitors={recentIps} bannedIps={bannedIpList} banIdMap={banIdByIp} />
           </Panel>
         </div>
       </div>

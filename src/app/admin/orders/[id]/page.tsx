@@ -3,12 +3,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { asc, eq } from 'drizzle-orm';
 import { db } from '@/db';
-import { order, orderEvent } from '@/db/schema';
+import { bannedIp, order, orderEvent } from '@/db/schema';
 import { formatDateTime, formatNaira } from '@/lib/format';
 import { ORDER_STATUS_LABEL, PAYMENT_LABEL } from '@/lib/pricing';
 import { DELIVERY_OPTIONS } from '@/lib/shipping';
 import { Panel, StatusPill } from '../../ui';
 import { StatusForm } from './status-form';
+import { IpSecurityPanel } from './ip-security-panel';
 
 export const metadata = { title: 'Order' };
 
@@ -17,6 +18,9 @@ export default async function AdminOrder(props: PageProps<'/admin/orders/[id]'>)
   const o = await db.query.order.findFirst({ where: eq(order.id, id), with: { items: true, events: { orderBy: [asc(orderEvent.createdAt)] } } });
   if (!o) notFound();
   const a = o.shippingAddress;
+  const ban = o.ip
+    ? await db.select().from(bannedIp).where(eq(bannedIp.ip, o.ip)).limit(1).then((r) => r[0] ?? null)
+    : null;
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-4">
@@ -66,6 +70,12 @@ export default async function AdminOrder(props: PageProps<'/admin/orders/[id]'>)
             {o.paymentReference && <p className="text-xs text-ink-soft">Ref: {o.paymentReference}</p>}
             <p className="mt-2 text-sm">{DELIVERY_OPTIONS.find((d) => d.id === o.deliveryMethod)?.label}</p>
           </Panel>
+          <IpSecurityPanel
+            ip={o.ip ?? null}
+            fraudScore={o.fraudScore ?? null}
+            orderNumber={o.number}
+            ban={ban ? { id: ban.id, reason: ban.reason, expiresAt: ban.expiresAt?.toISOString() ?? null } : null}
+          />
         </div>
       </div>
     </div>

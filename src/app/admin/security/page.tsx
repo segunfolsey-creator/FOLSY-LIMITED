@@ -5,6 +5,7 @@ import { formatNaira, cn } from '@/lib/format';
 import { PageHeader } from '../ui';
 import { BanForm, UnbanButton } from './ban-manager';
 import { FlaggedOrderActions } from './flagged-orders';
+import { IpLookup } from './ip-lookup';
 
 export const metadata = { title: 'Security' };
 
@@ -95,6 +96,14 @@ export default async function Security() {
           {activeCount} active {activeCount === 1 ? 'ban' : 'bans'}
         </span>
       </PageHeader>
+
+      <section className="mb-6 rounded-sm border border-line bg-paper p-5">
+        <h2 className="mb-1 font-bold">IP Lookup</h2>
+        <p className="mb-4 text-sm text-ink-soft">
+          Enter any IP address to see its history, ban status, and activity.
+        </p>
+        <IpLookup />
+      </section>
 
       <section className="mb-6 rounded-sm border border-line bg-paper p-5">
         <h2 className="mb-1 font-bold">Orders awaiting fraud review</h2>
@@ -207,6 +216,17 @@ export default async function Security() {
             )}
           </tbody>
         </table>
+      </div>
+
+      <div className="mt-6">
+        <a
+          href="https://vercel.com/segunfolsey-creator/folsy-limited/logs"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-sm border border-line bg-paper px-4 py-2 text-sm font-semibold hover:bg-mist"
+        >
+          View Vercel Logs →
+        </a>
       </div>
     </div>
   );
