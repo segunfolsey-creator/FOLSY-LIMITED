@@ -31,7 +31,7 @@ export function CustomerIpBan({ ip, isBanned: initBanned, banId: initBanId }: { 
           loading={pending}
           onClick={() => startTransition(async () => {
             const r = await banIp(ip, `Manual ban from customers page`);
-            if (r.ok) { toast.success(`${ip} banned`); setBanned(true); }
+            if (r.ok) { toast.success(`${ip} banned`); setBanned(true); if (r.id) setBanId(r.id); }
             else toast.error(r.message);
           })}
         >Ban</Button>

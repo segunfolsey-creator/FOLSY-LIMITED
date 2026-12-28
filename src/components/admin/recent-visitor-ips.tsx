@@ -57,6 +57,7 @@ export function RecentVisitorIps({
                   if (r.ok) {
                     toast.success(`${v.ip} banned`);
                     setBannedSet((s) => new Set([...s, v.ip!]));
+                    if (r.id) setBanIdMap((m) => ({ ...m, [v.ip!]: r.id! }));
                   } else toast.error(r.message);
                 })}
               >Ban</Button>

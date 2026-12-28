@@ -10,7 +10,7 @@ import { logger } from '@/lib/logger';
 import { order } from '@/db/schema';
 import { setOrderStatus } from '@/server/orders';
 
-type Result = { ok: boolean; message: string };
+type Result = { ok: boolean; message: string; id?: string };
 
 const IPV4 = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
 
@@ -89,18 +89,21 @@ export async function banIp(ip: string, reason: string, expiresAt?: string): Pro
     // Refresh instead of insert when the row exists, so a lapsed temporary
     // ban can be renewed without unbanning first.
     const existing = await db.select({ id: bannedIp.id }).from(bannedIp).where(eq(bannedIp.ip, cleanIp));
+    let rowId: string;
     if (existing.length > 0) {
+      rowId = existing[0].id;
       await db
         .update(bannedIp)
         .set({ reason: cleanReason, bannedBy: admin.id, expiresAt: expiry, createdAt: new Date() })
         .where(eq(bannedIp.ip, cleanIp));
     } else {
-      await db.insert(bannedIp).values(values);
+      const inserted = await db.insert(bannedIp).values(values).returning({ id: bannedIp.id });
+      rowId = inserted[0].id;
     }
 
     revalidatePath('/admin/security');
     revalidatePath('/admin');
-    return { ok: true, message: `${cleanIp} is now blocked.` };
+    return { ok: true, message: `${cleanIp} is now blocked.`, id: rowId };
   } catch (error) {
     if ((error as { code?: string }).code === '23505') {
       return { ok: false, message: 'This IP is already banned.' };

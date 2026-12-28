@@ -82,7 +82,7 @@ export function IpLookup() {
                 loading={banPending}
                 onClick={() => startBanTransition(async () => {
                   const r = await banIp(query.trim(), `Manual ban from IP lookup`);
-                  if (r.ok) { toast.success(`${query} banned`); setResult({ ...result, banned: true }); }
+                  if (r.ok) { toast.success(`${query} banned`); setResult({ ...result, banned: true, banId: r.id ?? null }); }
                   else toast.error(r.message);
                 })}
               >Ban this IP</Button>
