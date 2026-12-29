@@ -38,11 +38,15 @@ export function AccountNav({ admin }: { admin: boolean }) {
         )}
         <li>
           <button
-            onClick={async (e) => {
+            onClick={(e) => {
               e.preventDefault();
               setSigningOut(true);
-              await authClient.signOut();
-              window.location.href = '/';
+              // Don't await - fire and forget, then immediately redirect
+              authClient.signOut().catch(() => {});
+              // Small delay to let the request start, then force redirect
+              setTimeout(() => {
+                window.location.href = '/';
+              }, 100);
             }}
             disabled={signingOut}
             className="block w-full rounded-sm px-3 py-2 text-left text-sm font-medium whitespace-nowrap text-ink-soft hover:bg-mist disabled:opacity-50 disabled:cursor-not-allowed"

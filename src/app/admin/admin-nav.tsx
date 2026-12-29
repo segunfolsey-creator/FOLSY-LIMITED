@@ -42,11 +42,15 @@ export function AdminNav() {
         })}
         <li className="lg:mt-4 lg:border-t lg:border-white/10 lg:pt-4">
           <button
-            onClick={async (e) => {
+            onClick={(e) => {
               e.preventDefault();
               setSigningOut(true);
-              await authClient.signOut();
-              window.location.href = '/';
+              // Don't await - fire and forget, then immediately redirect
+              authClient.signOut().catch(() => {});
+              // Small delay to let the request start, then force redirect
+              setTimeout(() => {
+                window.location.href = '/';
+              }, 100);
             }}
             disabled={signingOut}
             className="flex w-full items-center gap-3 rounded-sm px-3 py-2 text-sm whitespace-nowrap text-white/70 hover:bg-white/5 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
