@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart2, LayoutDashboard, MessageSquareText, Package, Shield, ShoppingCart, TicketPercent, Users, Truck } from 'lucide-react';
+import { BarChart2, LayoutDashboard, LogOut, MessageSquareText, Package, Shield, ShoppingCart, TicketPercent, Users, Truck } from 'lucide-react';
+import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/format';
 
 const items = [
@@ -36,6 +37,17 @@ export function AdminNav() {
             </li>
           );
         })}
+        <li className="lg:mt-4 lg:border-t lg:border-white/10 lg:pt-4">
+          <button
+            onClick={async () => {
+              await authClient.signOut();
+              window.location.href = '/';
+            }}
+            className="flex w-full items-center gap-3 rounded-sm px-3 py-2 text-sm whitespace-nowrap text-white/70 hover:bg-white/5 hover:text-white"
+          >
+            <LogOut className="size-4" /> Sign out
+          </button>
+        </li>
       </ul>
     </nav>
   );

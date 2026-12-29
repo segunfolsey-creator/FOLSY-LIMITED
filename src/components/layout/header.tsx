@@ -193,8 +193,7 @@ function AccountMenu({ user }: { user: NavUser }) {
             className={item}
             onSelect={async () => {
               await authClient.signOut();
-              router.push('/');
-              router.refresh();
+              window.location.href = '/';
             }}
           >
             <LogOut className="size-4" /> Sign out
