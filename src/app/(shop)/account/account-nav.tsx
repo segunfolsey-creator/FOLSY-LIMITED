@@ -41,13 +41,8 @@ export function AccountNav({ admin }: { admin: boolean }) {
             onClick={async () => {
               setSigningOut(true);
               try {
-                await authClient.signOut({
-                  fetchOptions: {
-                    onSuccess: () => {
-                      window.location.href = '/';
-                    },
-                  },
-                });
+                await authClient.signOut();
+                window.location.href = '/';
               } catch (error) {
                 console.error('Sign out failed:', error);
                 window.location.href = '/';
