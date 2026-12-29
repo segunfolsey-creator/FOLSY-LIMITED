@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BarChart2, LayoutDashboard, LogOut, MessageSquareText, Package, Shield, ShoppingCart, TicketPercent, Users, Truck } from 'lucide-react';
+import { BarChart2, LayoutDashboard, LogOut, MessageSquareText, Package, Shield, ShoppingCart, TicketPercent, TrendingUp, Users, Truck } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/format';
 
@@ -14,6 +14,7 @@ const items = [
   ['/admin/customers', 'Customers', Users],
   ['/admin/coupons', 'Discounts', TicketPercent],
   ['/admin/reviews', 'Reviews', MessageSquareText],
+  ['/admin/sales', 'Sales', TrendingUp],
   ['/admin/analytics', 'Analytics', BarChart2],
   ['/admin/security', 'Security', Shield],
 ] as const;
