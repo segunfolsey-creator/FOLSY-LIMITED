@@ -37,8 +37,18 @@ export function AccountNav({ admin }: { admin: boolean }) {
         <li>
           <button
             onClick={async () => {
-              await authClient.signOut();
-              window.location.href = '/';
+              try {
+                await authClient.signOut({
+                  fetchOptions: {
+                    onSuccess: () => {
+                      window.location.href = '/';
+                    },
+                  },
+                });
+              } catch (error) {
+                console.error('Sign out failed:', error);
+                window.location.href = '/';
+              }
             }}
             className="block w-full rounded-sm px-3 py-2 text-left text-sm font-medium whitespace-nowrap text-ink-soft hover:bg-mist"
           >

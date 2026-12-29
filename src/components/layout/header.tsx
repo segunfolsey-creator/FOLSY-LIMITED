@@ -192,8 +192,18 @@ function AccountMenu({ user }: { user: NavUser }) {
           <Dropdown.Item
             className={item}
             onSelect={async () => {
-              await authClient.signOut();
-              window.location.href = '/';
+              try {
+                await authClient.signOut({
+                  fetchOptions: {
+                    onSuccess: () => {
+                      window.location.href = '/';
+                    },
+                  },
+                });
+              } catch (error) {
+                console.error('Sign out failed:', error);
+                window.location.href = '/';
+              }
             }}
           >
             <LogOut className="size-4" /> Sign out

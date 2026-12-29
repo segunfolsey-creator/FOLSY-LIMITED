@@ -41,8 +41,18 @@ export function AdminNav() {
         <li className="lg:mt-4 lg:border-t lg:border-white/10 lg:pt-4">
           <button
             onClick={async () => {
-              await authClient.signOut();
-              window.location.href = '/';
+              try {
+                await authClient.signOut({
+                  fetchOptions: {
+                    onSuccess: () => {
+                      window.location.href = '/';
+                    },
+                  },
+                });
+              } catch (error) {
+                console.error('Sign out failed:', error);
+                window.location.href = '/';
+              }
             }}
             className="flex w-full items-center gap-3 rounded-sm px-3 py-2 text-sm whitespace-nowrap text-white/70 hover:bg-white/5 hover:text-white"
           >
