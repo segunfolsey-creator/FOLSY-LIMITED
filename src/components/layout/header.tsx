@@ -193,15 +193,12 @@ function AccountMenu({ user }: { user: NavUser }) {
           <Dropdown.Item
             className={item}
             disabled={signingOut}
-            onSelect={async () => {
+            onSelect={async (e) => {
+              e.preventDefault();
               setSigningOut(true);
-              try {
-                await authClient.signOut();
-                window.location.href = '/';
-              } catch (error) {
-                console.error('Sign out failed:', error);
-                window.location.href = '/';
-              }
+              await authClient.signOut();
+              router.push('/');
+              router.refresh();
             }}
           >
             <LogOut className="size-4" /> {signingOut ? 'Signing out...' : 'Sign out'}
