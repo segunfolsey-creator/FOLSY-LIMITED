@@ -10,6 +10,7 @@ import { Sheet } from '@/components/ui/sheet';
 import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/format';
 import { SearchDialog } from './search-dialog';
+import { signOutAction } from '@/server/auth-actions';
 
 type NavUser = { name: string; email: string; role: string } | null;
 type NavCategory = { slug: string; name: string };
@@ -193,15 +194,10 @@ function AccountMenu({ user }: { user: NavUser }) {
           <Dropdown.Item
             className={item}
             disabled={signingOut}
-            onSelect={(e) => {
+            onSelect={async (e) => {
               e.preventDefault();
               setSigningOut(true);
-              // Don't await - fire and forget, then immediately redirect
-              authClient.signOut().catch(() => {});
-              // Small delay to let the request start, then force redirect
-              setTimeout(() => {
-                window.location.href = '/';
-              }, 100);
+              await signOutAction();
             }}
           >
             <LogOut className="size-4" /> {signingOut ? 'Signing out...' : 'Sign out'}

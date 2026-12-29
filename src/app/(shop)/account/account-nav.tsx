@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/format';
+import { signOutAction } from '@/server/auth-actions';
 
 const links = [
   ['/account', 'Overview'],
@@ -38,15 +39,10 @@ export function AccountNav({ admin }: { admin: boolean }) {
         )}
         <li>
           <button
-            onClick={(e) => {
+            onClick={async (e) => {
               e.preventDefault();
               setSigningOut(true);
-              // Don't await - fire and forget, then immediately redirect
-              authClient.signOut().catch(() => {});
-              // Small delay to let the request start, then force redirect
-              setTimeout(() => {
-                window.location.href = '/';
-              }, 100);
+              await signOutAction();
             }}
             disabled={signingOut}
             className="block w-full rounded-sm px-3 py-2 text-left text-sm font-medium whitespace-nowrap text-ink-soft hover:bg-mist disabled:opacity-50 disabled:cursor-not-allowed"
