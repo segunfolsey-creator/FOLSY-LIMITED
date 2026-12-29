@@ -152,6 +152,7 @@ function Count({ n }: { n: number }) {
 
 function AccountMenu({ user }: { user: NavUser }) {
   const router = useRouter();
+  const [signingOut, setSigningOut] = useState(false);
   if (!user) {
     return (
       <Link href="/login" className="grid size-10 place-items-center rounded-sm hover:bg-mist" aria-label="Sign in">
@@ -162,7 +163,7 @@ function AccountMenu({ user }: { user: NavUser }) {
   const item = 'flex items-center gap-2.5 rounded-xs px-3 py-2.5 text-sm outline-none data-[highlighted]:bg-mist cursor-pointer';
   return (
     <Dropdown.Root modal={false}>
-      <Dropdown.Trigger className="grid size-10 place-items-center rounded-sm hover:bg-mist" aria-label="Account menu">
+      <Dropdown.Trigger className="grid size-10 place-items-center rounded-sm hover:bg-mist" aria-label="Account menu" disabled={signingOut}>
         <span className="grid size-7 place-items-center rounded-full bg-adire text-xs font-bold text-white dark:text-night">
           {user.name.slice(0, 1).toUpperCase()}
         </span>
@@ -174,24 +175,26 @@ function AccountMenu({ user }: { user: NavUser }) {
             <p className="truncate text-xs text-ink-soft">{user.email}</p>
           </div>
           <Dropdown.Separator className="my-1 h-px bg-line" />
-          <Dropdown.Item className={item} onSelect={() => router.push('/account')}>
+          <Dropdown.Item className={item} onSelect={() => router.push('/account')} disabled={signingOut}>
             <User className="size-4" /> My account
           </Dropdown.Item>
-          <Dropdown.Item className={item} onSelect={() => router.push('/account/orders')}>
+          <Dropdown.Item className={item} onSelect={() => router.push('/account/orders')} disabled={signingOut}>
             <Package className="size-4" /> Orders
           </Dropdown.Item>
-          <Dropdown.Item className={item} onSelect={() => router.push('/wishlist')}>
+          <Dropdown.Item className={item} onSelect={() => router.push('/wishlist')} disabled={signingOut}>
             <Heart className="size-4" /> Wishlist
           </Dropdown.Item>
           {user.role === 'admin' && (
-            <Dropdown.Item className={item} onSelect={() => router.push('/admin')}>
+            <Dropdown.Item className={item} onSelect={() => router.push('/admin')} disabled={signingOut}>
               <ShieldCheck className="size-4" /> Store admin
             </Dropdown.Item>
           )}
           <Dropdown.Separator className="my-1 h-px bg-line" />
           <Dropdown.Item
             className={item}
+            disabled={signingOut}
             onSelect={async () => {
+              setSigningOut(true);
               try {
                 await authClient.signOut({
                   fetchOptions: {
@@ -206,7 +209,7 @@ function AccountMenu({ user }: { user: NavUser }) {
               }
             }}
           >
-            <LogOut className="size-4" /> Sign out
+            <LogOut className="size-4" /> {signingOut ? 'Signing out...' : 'Sign out'}
           </Dropdown.Item>
         </Dropdown.Content>
       </Dropdown.Portal>

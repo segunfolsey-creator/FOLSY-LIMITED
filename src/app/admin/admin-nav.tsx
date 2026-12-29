@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useState } from 'react';
 import { BarChart2, LayoutDashboard, LogOut, MessageSquareText, Package, Shield, ShoppingCart, TicketPercent, TrendingUp, Users, Truck } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/format';
@@ -21,6 +22,7 @@ const items = [
 
 export function AdminNav() {
   const pathname = usePathname();
+  const [signingOut, setSigningOut] = useState(false);
   return (
     <nav aria-label="Admin">
       <ul className="scrollbar-none flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:px-3">
@@ -41,6 +43,7 @@ export function AdminNav() {
         <li className="lg:mt-4 lg:border-t lg:border-white/10 lg:pt-4">
           <button
             onClick={async () => {
+              setSigningOut(true);
               try {
                 await authClient.signOut({
                   fetchOptions: {
@@ -54,9 +57,10 @@ export function AdminNav() {
                 window.location.href = '/';
               }
             }}
-            className="flex w-full items-center gap-3 rounded-sm px-3 py-2 text-sm whitespace-nowrap text-white/70 hover:bg-white/5 hover:text-white"
+            disabled={signingOut}
+            className="flex w-full items-center gap-3 rounded-sm px-3 py-2 text-sm whitespace-nowrap text-white/70 hover:bg-white/5 hover:text-white disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <LogOut className="size-4" /> Sign out
+            <LogOut className="size-4" /> {signingOut ? 'Signing out...' : 'Sign out'}
           </button>
         </li>
       </ul>

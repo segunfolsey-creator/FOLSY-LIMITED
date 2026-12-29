@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useState } from 'react';
 import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/format';
 
@@ -15,6 +16,7 @@ const links = [
 
 export function AccountNav({ admin }: { admin: boolean }) {
   const pathname = usePathname();
+  const [signingOut, setSigningOut] = useState(false);
   return (
     <nav aria-label="Account">
       <ul className="scrollbar-none -mx-4 flex flex-wrap gap-1 px-4 lg:mx-0 lg:flex-col lg:px-0">
@@ -37,6 +39,7 @@ export function AccountNav({ admin }: { admin: boolean }) {
         <li>
           <button
             onClick={async () => {
+              setSigningOut(true);
               try {
                 await authClient.signOut({
                   fetchOptions: {
@@ -50,9 +53,10 @@ export function AccountNav({ admin }: { admin: boolean }) {
                 window.location.href = '/';
               }
             }}
-            className="block w-full rounded-sm px-3 py-2 text-left text-sm font-medium whitespace-nowrap text-ink-soft hover:bg-mist"
+            disabled={signingOut}
+            className="block w-full rounded-sm px-3 py-2 text-left text-sm font-medium whitespace-nowrap text-ink-soft hover:bg-mist disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Sign out
+            {signingOut ? 'Signing out...' : 'Sign out'}
           </button>
         </li>
       </ul>
