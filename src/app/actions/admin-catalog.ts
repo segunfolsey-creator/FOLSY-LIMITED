@@ -157,27 +157,20 @@ export async function cloudinarySignature() {
   const timestamp = Math.round(Date.now() / 1000);
   const folder = 'FOLSY/products';
   
-  // Add security parameters
-  const params = {
-    timestamp: timestamp.toString(),
-    folder,
-    resource_type: 'image',
-    allowed_formats: 'jpg,jpeg,png,webp',
-    max_file_size: '5000000', // 5MB
-  };
+  // Build params for signature (only include what we're signing)
+  const paramsToSign = [
+    `folder=${folder}`,
+    `timestamp=${timestamp}`,
+  ].join('&');
   
-  // Sort params for signature generation
-  const sortedParams = Object.entries(params)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([k, v]) => `${k}=${v}`)
-    .join('&');
-  
+  // Generate signature: params + API secret
   const signature = createHash('sha1')
-    .update(`${sortedParams}${process.env.CLOUDINARY_API_SECRET}`)
+    .update(paramsToSign + process.env.CLOUDINARY_API_SECRET)
     .digest('hex');
   
   return {
-    ...params,
+    timestamp,
+    folder,
     signature,
     apiKey: process.env.CLOUDINARY_API_KEY!,
     cloudName: process.env.CLOUDINARY_CLOUD_NAME!,
