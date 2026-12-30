@@ -5,7 +5,6 @@ import { and, eq, inArray, isNull, notInArray, sql } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import DOMPurify from 'isomorphic-dompurify';
 import { db } from '@/db';
 import { slugify } from '@/lib/slug';
 import { coupon, couponType, product, productStatus, productVariant, review, stockAlert } from '@/db/schema';
@@ -21,8 +20,18 @@ function issues(err: z.ZodError) {
   return errors;
 }
 
+/**
+ * Simple HTML stripping for user input sanitization.
+ * Removes all HTML tags and decodes common HTML entities.
+ */
 function stripHtml(text: string): string {
-  return DOMPurify.sanitize(text, { ALLOWED_TAGS: [] });
+  return text
+    .replace(/<[^>]*>/g, '') // Remove HTML tags
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&');
 }
 
 /* ───────────────────────────── Products ───────────────────────────── */
