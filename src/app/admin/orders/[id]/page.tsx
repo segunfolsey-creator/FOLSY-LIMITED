@@ -23,12 +23,12 @@ export default async function AdminOrder(props: PageProps<'/admin/orders/[id]'>)
     : null;
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
         <Link href="/admin/orders" className="text-sm text-ink-soft hover:underline">Orders</Link>
-        <h1 className="text-3xl font-extrabold font-wide">{o.number}</h1>
+        <h1 className="text-2xl font-extrabold font-wide sm:text-3xl">{o.number}</h1>
         <StatusPill status={o.status} />
       </div>
-      <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-6">
           <Panel title="Items">
             <ul className="divide-y divide-line">

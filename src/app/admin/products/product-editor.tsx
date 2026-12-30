@@ -87,23 +87,23 @@ export function ProductEditor({ categories, upload, initial }: { categories: { i
   return (
     <form action={action} className="space-y-6">
       <input type="hidden" name="payload" value={payload} />
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <Link href="/admin/products" className="text-sm text-ink-soft hover:underline">Products</Link>
-          <h1 className="text-3xl font-extrabold font-wide">{initial ? d.name || 'Edit product' : 'New product'}</h1>
+          <h1 className="text-2xl font-extrabold font-wide sm:text-3xl">{initial ? d.name || 'Edit product' : 'New product'}</h1>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center">
           {initial && d.status === 'active' && (
-            <Link href={`/product/${d.slug}`} target="_blank" className="text-sm font-semibold text-adire hover:underline">View in store</Link>
+            <Link href={`/product/${d.slug}`} target="_blank" className="text-center text-sm font-semibold text-adire hover:underline sm:text-left">View in store</Link>
           )}
-          <Button type="submit" loading={pending}>{initial ? 'Save changes' : 'Create product'}</Button>
+          <Button type="submit" loading={pending} className="h-11 w-full sm:h-10 sm:w-auto">{initial ? 'Save changes' : 'Create product'}</Button>
         </div>
       </div>
       {state && (
         <p className={cn('rounded-xs p-3 text-sm', state.ok ? 'bg-ok-wash text-ok' : 'bg-sale/10 text-sale')} role="status">{state.message}</p>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           <section className={panel}>
             <div className="grid gap-4 sm:grid-cols-2">
