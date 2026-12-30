@@ -21,7 +21,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <Link href="/" className="mt-2 inline-block text-white hover:underline">View store</Link>
         </div>
       </aside>
-      <main id="main" className="min-w-0 p-4 sm:p-8">{children}</main>
+      <main id="main" className="min-w-0 p-4 sm:p-6 lg:p-8">
+        <div className="mx-auto max-w-7xl">
+          {children}
+        </div>
+      </main>
     </div>
   );
 }
