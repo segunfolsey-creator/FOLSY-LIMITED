@@ -62,15 +62,15 @@ function MetricCard({
   previous: number;
 }) {
   return (
-    <div className="rounded-sm border border-gray-200 bg-white p-6">
-      <div className="flex items-center justify-between">
+    <div className="rounded-sm border border-gray-200 bg-white p-4 sm:p-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <div className="rounded-sm bg-navy-50 p-3">
-            <Icon className="size-6 text-navy-600" />
+          <div className="rounded-sm bg-navy-50 p-2 sm:p-3">
+            <Icon className="size-5 text-navy-600 sm:size-6" />
           </div>
           <div>
-            <p className="text-sm text-gray-600">{title}</p>
-            <p className="text-2xl font-bold text-gray-900">{value}</p>
+            <p className="text-xs text-gray-600 sm:text-sm">{title}</p>
+            <p className="text-xl font-bold text-gray-900 sm:text-2xl">{value}</p>
           </div>
         </div>
         <PercentChange current={current} previous={previous} />
@@ -139,13 +139,13 @@ async function SalesContent({ searchParams }: { searchParams: SearchParams }) {
       </div>
 
       {/* Revenue Trend Chart */}
-      <div className="rounded-sm border border-gray-200 bg-white p-6">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-gray-900">Revenue Trend</h2>
+      <div className="rounded-sm border border-gray-200 bg-white p-4 sm:p-6">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-base font-semibold text-gray-900 sm:text-lg">Revenue Trend</h2>
           <a
             href={`/admin/sales/export?data=${csvJson}`}
             download={`sales-${period}-${current.from.toISOString().split('T')[0]}.csv`}
-            className="flex items-center gap-2 rounded-sm bg-navy-600 px-4 py-2 text-sm font-medium text-white hover:bg-navy-700"
+            className="flex items-center justify-center gap-2 rounded-sm bg-navy-600 px-4 py-2 text-sm font-medium text-white hover:bg-navy-700"
           >
             <Download className="size-4" />
             Export CSV
@@ -162,8 +162,8 @@ async function SalesContent({ searchParams }: { searchParams: SearchParams }) {
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Sales by Category */}
-        <div className="rounded-sm border border-gray-200 bg-white p-6">
-          <h2 className="mb-4 text-lg font-semibold text-gray-900">Sales by Category</h2>
+        <div className="rounded-sm border border-gray-200 bg-white p-4 sm:p-6">
+          <h2 className="mb-4 text-base font-semibold text-gray-900 sm:text-lg">Sales by Category</h2>
           <div className="space-y-3">
             {categorySales.length > 0 ? (
               categorySales.map((cat) => (
@@ -187,8 +187,8 @@ async function SalesContent({ searchParams }: { searchParams: SearchParams }) {
         </div>
 
         {/* Top Products */}
-        <div className="rounded-sm border border-gray-200 bg-white p-6">
-          <h2 className="mb-4 text-lg font-semibold text-gray-900">Top 10 Products</h2>
+        <div className="rounded-sm border border-gray-200 bg-white p-4 sm:p-6">
+          <h2 className="mb-4 text-base font-semibold text-gray-900 sm:text-lg">Top 10 Products</h2>
           <div className="space-y-3">
             {topProducts.length > 0 ? (
               topProducts.map((prod, idx) => (

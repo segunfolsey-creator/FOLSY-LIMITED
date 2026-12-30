@@ -36,12 +36,13 @@ export default async function Customers(props: PageProps<'/admin/customers'>) {
   return (
     <div>
       <PageHeader title="Customers">
-        <form>
+        <form className="w-full sm:w-auto">
           <label htmlFor="cq" className="sr-only">Search customers</label>
-          <input id="cq" name="q" defaultValue={q} placeholder="Name or email" className="field h-9 w-64 text-sm" />
+          <input id="cq" name="q" defaultValue={q} placeholder="Name or email" className="field h-9 w-full text-sm sm:w-64" />
         </form>
       </PageHeader>
-      <div className="overflow-x-auto rounded-sm border border-line bg-paper">
+      <div className="mb-4 overflow-x-auto rounded-sm border border-line bg-paper shadow-sm">
+        <div className="text-xs text-ink-faint px-3 py-2 border-b border-line sm:hidden">Swipe to see more →</div>
         <table className="w-full min-w-[700px] text-sm">
           <thead className="border-b border-line">
             <tr><th className={th}>Customer</th><th className={th}>Phone</th><th className={th}>Joined</th><th className={cn(th, 'text-right')}>Orders</th><th className={cn(th, 'text-right')}>Spent</th><th className={th}>Last IP</th></tr>

@@ -3,8 +3,8 @@ import { ORDER_STATUS_LABEL } from '@/lib/pricing';
 
 export function PageHeader({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-      <h1 className="text-3xl font-extrabold font-wide">{title}</h1>
+    <div className="mb-4 flex flex-col gap-3 sm:mb-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <h1 className="text-2xl font-extrabold font-wide sm:text-3xl">{title}</h1>
       {children && <div className="flex flex-wrap gap-2">{children}</div>}
     </div>
   );

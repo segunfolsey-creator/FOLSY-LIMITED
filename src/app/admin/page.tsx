@@ -75,12 +75,12 @@ export default async function AdminHome() {
           {flagged === 1 ? 'it' : 'them'} now.
         </Link>
       )}
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
         <div>
           {isOwner ? (
             <>
               <p className="text-sm text-ink-soft">{greeting()},</p>
-              <h1 className="text-3xl font-extrabold font-wide">
+              <h1 className="text-2xl font-extrabold font-wide sm:text-3xl">
                 Welcome back, {firstName} 👋
               </h1>
               <p className="mt-1 text-sm text-ink-soft">
@@ -88,7 +88,7 @@ export default async function AdminHome() {
               </p>
             </>
           ) : (
-            <h1 className="text-3xl font-extrabold font-wide">Overview</h1>
+            <h1 className="text-2xl font-extrabold font-wide sm:text-3xl">Overview</h1>
           )}
         </div>
         <p className="text-sm text-ink-soft">Last 30 days</p>
@@ -96,22 +96,22 @@ export default async function AdminHome() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Panel>
-          <p className="text-sm text-ink-soft">Revenue</p>
-          <p className="mt-1 text-3xl font-bold tabular">{formatNaira(d.revenue)}</p>
+          <p className="text-xs text-ink-soft sm:text-sm">Revenue</p>
+          <p className="mt-1 text-2xl font-bold tabular sm:text-3xl">{formatNaira(d.revenue)}</p>
           <Change value={d.revenueChange} />
         </Panel>
         <Panel>
-          <p className="text-sm text-ink-soft">Orders</p>
-          <p className="mt-1 text-3xl font-bold tabular">{d.orders}</p>
+          <p className="text-xs text-ink-soft sm:text-sm">Orders</p>
+          <p className="mt-1 text-2xl font-bold tabular sm:text-3xl">{d.orders}</p>
           <Change value={d.ordersChange} />
         </Panel>
         <Panel>
-          <p className="text-sm text-ink-soft">Average order</p>
-          <p className="mt-1 text-3xl font-bold tabular">{formatNaira(d.aov)}</p>
+          <p className="text-xs text-ink-soft sm:text-sm">Average order</p>
+          <p className="mt-1 text-2xl font-bold tabular sm:text-3xl">{formatNaira(d.aov)}</p>
         </Panel>
         <Panel>
-          <p className="text-sm text-ink-soft">New customers</p>
-          <p className="mt-1 text-3xl font-bold tabular">{d.newCustomers}</p>
+          <p className="text-xs text-ink-soft sm:text-sm">New customers</p>
+          <p className="mt-1 text-2xl font-bold tabular sm:text-3xl">{d.newCustomers}</p>
           {d.pendingReviews > 0 && (
             <Link href="/admin/reviews" className="text-xs font-semibold text-adire hover:underline">{d.pendingReviews} reviews to moderate</Link>
           )}
@@ -122,7 +122,7 @@ export default async function AdminHome() {
         <RevenueChart data={d.series} />
       </Panel>
 
-      <div className="grid gap-6 xl:grid-cols-[1.4fr_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <Panel title="Latest orders" action={<Link href="/admin/orders" className="text-sm font-semibold text-adire hover:underline">All orders</Link>}>
           {d.recent.length === 0 ? (
             <p className="text-sm text-ink-soft">No orders yet. They’ll appear here as soon as customers check out.</p>

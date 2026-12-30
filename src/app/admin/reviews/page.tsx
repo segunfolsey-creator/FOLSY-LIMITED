@@ -23,9 +23,9 @@ export default async function Reviews(props: PageProps<'/admin/reviews'>) {
   return (
     <div>
       <PageHeader title="Reviews" />
-      <div className="mb-4 flex gap-2">
+      <div className="mb-4 flex flex-wrap gap-2">
         {reviewStatus.enumValues.map((s) => (
-          <Link key={s} href={`/admin/reviews?status=${s}`} className={cn('rounded-full px-3 py-1.5 text-sm capitalize', status === s ? 'bg-ink text-paper' : 'bg-paper hover:bg-mist-deep')}>{s}</Link>
+          <Link key={s} href={`/admin/reviews?status=${s}`} className={cn('rounded-full px-3 py-1.5 text-sm capitalize whitespace-nowrap', status === s ? 'bg-ink text-paper' : 'bg-paper hover:bg-mist-deep')}>{s}</Link>
         ))}
       </div>
       {rows.length === 0 ? (
@@ -35,7 +35,7 @@ export default async function Reviews(props: PageProps<'/admin/reviews'>) {
           {rows.map((r) => (
             <li key={r.id}>
               <Panel>
-                <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div className="max-w-2xl">
                     <Stars value={r.rating} />
                     <p className="mt-2 font-semibold">{r.title}</p>
@@ -45,7 +45,9 @@ export default async function Reviews(props: PageProps<'/admin/reviews'>) {
                       <Link href={`/product/${r.slug}`} className="text-adire hover:underline">{r.product}</Link>
                     </p>
                   </div>
-                  <ModerateButtons id={r.id} status={r.status} />
+                  <div className="shrink-0">
+                    <ModerateButtons id={r.id} status={r.status} />
+                  </div>
                 </div>
               </Panel>
             </li>
