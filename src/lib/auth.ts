@@ -16,6 +16,11 @@ const adminEmail = process.env.ADMIN_EMAIL?.toLowerCase();
 export const auth = betterAuth({
   appName: siteConfig.name,
   baseURL: process.env.BETTER_AUTH_URL ?? siteConfig.url,
+  trustedOrigins: [
+    'https://folsylimited.com',
+    'https://www.folsylimited.com',
+    'http://localhost:3005',
+  ],
   database: drizzleAdapter(db, {
     provider: 'pg',
     schema: {
