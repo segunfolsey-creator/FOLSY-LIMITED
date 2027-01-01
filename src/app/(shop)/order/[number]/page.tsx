@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Check, CircleAlert } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/button';
+import { CustomerLocationShare } from '@/components/tracking/customer-location-share';
 import { features } from '@/lib/config';
 import { cn, formatDate, formatDateTime, formatNaira } from '@/lib/format';
 import { ORDER_STATUS_LABEL, PAYMENT_LABEL } from '@/lib/pricing';
@@ -83,17 +84,26 @@ export default async function OrderPage(props: PageProps<'/order/[number]'>) {
       {o.status === 'cancelled' || o.status === 'refunded' ? (
         <p className="mt-8 rounded-xs bg-mist p-4 font-semibold">This order was {ORDER_STATUS_LABEL[o.status].toLowerCase()}.</p>
       ) : (
-        <ol className="mt-10 grid grid-cols-4 gap-2" aria-label="Order progress">
-          {STEPS.map((s, i) => {
-            const done = stepIndex >= i;
-            return (
-              <li key={s} className="flex flex-col gap-2" aria-current={stepIndex === i ? 'step' : undefined}>
-                <span className={cn('h-1.5 rounded-full', done ? 'bg-adire' : 'bg-mist-deep')} />
-                <span className={cn('text-xs font-semibold sm:text-sm', done ? 'text-ink' : 'text-ink-faint')}>{ORDER_STATUS_LABEL[s]}</span>
-              </li>
-            );
-          })}
-        </ol>
+        <>
+          <ol className="mt-10 grid grid-cols-4 gap-2" aria-label="Order progress">
+            {STEPS.map((s, i) => {
+              const done = stepIndex >= i;
+              return (
+                <li key={s} className="flex flex-col gap-2" aria-current={stepIndex === i ? 'step' : undefined}>
+                  <span className={cn('h-1.5 rounded-full', done ? 'bg-adire' : 'bg-mist-deep')} />
+                  <span className={cn('text-xs font-semibold sm:text-sm', done ? 'text-ink' : 'text-ink-faint')}>{ORDER_STATUS_LABEL[s]}</span>
+                </li>
+              );
+            })}
+          </ol>
+
+          {/* Customer Location Sharing - Only show when order is shipped/out for delivery */}
+          {(o.status === 'shipped' || o.status === 'out_for_delivery' || o.status === 'processing') && (
+            <div className="mt-6">
+              <CustomerLocationShare orderId={o.id} trackingNumber={o.number} />
+            </div>
+          )}
+        </>
       )}
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_320px]">
