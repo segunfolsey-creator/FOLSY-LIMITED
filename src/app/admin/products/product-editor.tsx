@@ -34,7 +34,7 @@ export function ProductEditor({ categories, upload, initial }: { categories: { i
   const [d, setD] = useState<Draft>(initial ?? { ...EMPTY, categoryId: categories[0]?.id ?? '' });
   const [state, action, pending] = useActionState(saveProduct, null);
   const [imageUrl, setImageUrl] = useState('');
-  const [tagText, setTagText] = useState(d.tags.join(', '));
+  const [tagText, setTagText] = useState((d.tags ?? []).join(', '));
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const err = state?.errors ?? {};
@@ -77,7 +77,7 @@ export function ProductEditor({ categories, upload, initial }: { categories: { i
   const payload = JSON.stringify({
     ...d,
     id: initial?.id,
-    details: d.details.map((x) => x.trim()).filter(Boolean),
+    details: (d.details ?? []).map((x) => x.trim()).filter(Boolean),
     price: d.price === '' ? 0 : d.price,
     variants: d.variants.map((v, i) => ({ ...v, sku: v.sku || `${(d.slug || d.name).slice(0, 10).toUpperCase().replace(/[^A-Z0-9]/g, '')}-${i + 1}` })),
   });
@@ -129,7 +129,7 @@ export function ProductEditor({ categories, upload, initial }: { categories: { i
               </div>
               <div className="sm:col-span-2">
                 <label className="label" htmlFor="pe-details">Fabric and care (one per line)</label>
-                <textarea id="pe-details" rows={3} className="field" value={d.details.join('\n')} onChange={(e) => set('details', e.target.value.split('\n'))} onBlur={() => set('details', d.details.map((x) => x.trim()).filter(Boolean))} />
+                <textarea id="pe-details" rows={3} className="field" value={(d.details ?? []).join('\n')} onChange={(e) => set('details', e.target.value.split('\n'))} onBlur={() => set('details', (d.details ?? []).map((x) => x.trim()).filter(Boolean))} />
               </div>
             </div>
           </section>
@@ -142,7 +142,7 @@ export function ProductEditor({ categories, upload, initial }: { categories: { i
                 {d.images.map((img, i) => (
                   <li key={img.url + i} className="group relative">
                     <span className="relative block aspect-[4/5] overflow-hidden rounded-xs bg-mist">
-                      <Image src={img.url} alt={img.alt} fill sizes="120px" className="object-cover" />
+                      <Image src={img.url} alt={img.alt ?? ''} fill sizes="120px" className="object-cover" />
                     </span>
                     {i === 0 && <span className="absolute top-1.5 left-1.5 rounded-full bg-ink px-2 py-0.5 text-2xs font-semibold text-paper">Main</span>}
                     <div className="mt-1 flex justify-center gap-1">
