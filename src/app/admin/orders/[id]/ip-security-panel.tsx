@@ -5,6 +5,7 @@ import { banIp, unbanIp } from '@/app/actions/admin-security';
 import { Panel } from '../../ui';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/format';
+import { IpLocationLookup } from '@/components/admin/ip-location-lookup';
 
 type BanInfo = { id: string; reason: string; expiresAt: string | null } | null;
 
@@ -96,6 +97,11 @@ export function IpSecurityPanel({
           </dd>
         </div>
       </dl>
+
+      <div className="mt-4 border-t border-line pt-4">
+        <p className="mb-2 text-xs font-semibold text-ink-soft">IP Location</p>
+        <IpLocationLookup ip={ip} />
+      </div>
 
       {ban ? (
         <div className="mt-4 space-y-2">
