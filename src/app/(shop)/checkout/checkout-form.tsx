@@ -71,13 +71,13 @@ export function CheckoutForm({
     </div>
   );
 
-  const section = 'border-b border-line pb-8';
-  const heading = 'mb-5 flex items-center gap-3 text-xl font-bold font-semiwide';
-  const step = 'grid size-7 place-items-center rounded-full bg-ink text-sm text-paper tabular';
+  const section = 'border-b border-line pb-6 sm:pb-8';
+  const heading = 'mb-4 sm:mb-5 flex items-center gap-2.5 sm:gap-3 text-lg sm:text-xl font-bold font-semiwide';
+  const step = 'grid size-6 sm:size-7 place-items-center rounded-full bg-ink text-xs sm:text-sm text-paper tabular shrink-0';
 
   return (
-    <form action={action} className="mt-8 grid gap-10 lg:grid-cols-[1fr_400px]" noValidate>
-      <div className="space-y-8">
+    <form action={action} className="mt-6 sm:mt-8 grid gap-8 lg:gap-10 lg:grid-cols-[1fr_400px]" noValidate>
+      <div className="space-y-6 sm:space-y-8">
         <section className={section} aria-labelledby="co-contact">
           <h2 id="co-contact" className={heading}><span className={step}>1</span> Contact</h2>
           {user ? (
@@ -99,29 +99,33 @@ export function CheckoutForm({
         </section>
 
         <section className={section} aria-labelledby="co-address">
-          <div className="flex items-center justify-between mb-5">
-            <h2 id="co-address" className={heading}><span className={step}>2</span> Delivery address</h2>
-            <LocationAutofill 
-              onLocationFound={(data) => {
-                setForm((f) => ({ ...f, ...data }));
-                setSelectedId('new');
-              }} 
-            />
+          <div className="mb-4 sm:mb-5">
+            <div className="flex items-center justify-between gap-3 mb-3 sm:mb-0">
+              <h2 id="co-address" className={heading}><span className={step}>2</span> Delivery address</h2>
+              <div className="shrink-0">
+                <LocationAutofill 
+                  onLocationFound={(data) => {
+                    setForm((f) => ({ ...f, ...data }));
+                    setSelectedId('new');
+                  }} 
+                />
+              </div>
+            </div>
           </div>
           {addresses.length > 0 && (
-            <div className="mb-5 grid gap-2 sm:grid-cols-2">
+            <div className="mb-5 grid gap-2">
               {addresses.map((a) => (
-                <button key={a.id} type="button" onClick={() => pick(a)} aria-pressed={selectedId === a.id} className={cn('rounded-sm border p-3.5 text-left text-sm transition', selectedId === a.id ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-ink-faint')}>
+                <button key={a.id} type="button" onClick={() => pick(a)} aria-pressed={selectedId === a.id} className={cn('rounded-sm border p-3 sm:p-3.5 text-left text-sm transition', selectedId === a.id ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-ink-faint')}>
                   <span className="font-semibold">{a.label}</span>
-                  <span className="mt-1 block text-ink-soft">{a.fullName}, {a.line1}, {a.city}, {a.state}</span>
+                  <span className="mt-1 block text-ink-soft text-xs sm:text-sm line-clamp-2">{a.fullName}, {a.line1}, {a.city}, {a.state}</span>
                 </button>
               ))}
-              <button type="button" onClick={() => pick(null)} aria-pressed={selectedId === 'new'} className={cn('rounded-sm border border-dashed p-3.5 text-left text-sm font-semibold', selectedId === 'new' ? 'border-ink' : 'border-line hover:border-ink-faint')}>
+              <button type="button" onClick={() => pick(null)} aria-pressed={selectedId === 'new'} className={cn('rounded-sm border border-dashed p-3 sm:p-3.5 text-left text-sm font-semibold', selectedId === 'new' ? 'border-ink' : 'border-line hover:border-ink-faint')}>
                 + Use a new address
               </button>
             </div>
           )}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-3 sm:gap-4 sm:grid-cols-2">
             {field('fullName', 'Full name', { autoComplete: 'name', required: true })}
             {field('phone', 'Phone number', { autoComplete: 'tel', inputMode: 'tel', required: true, placeholder: '0803 123 4567' })}
             <div className="sm:col-span-2">{field('line1', 'Street address', { autoComplete: 'address-line1', required: true, placeholder: 'House number and street' })}</div>
@@ -148,20 +152,20 @@ export function CheckoutForm({
             {DELIVERY_OPTIONS.map((o) => {
               const fee = deliveryFee(o.id, form.state);
               return (
-                <label key={o.id} className={cn('flex cursor-pointer items-center gap-4 rounded-sm border p-4 transition', method === o.id ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-ink-faint')}>
-                  <input type="radio" name="deliveryMethod" value={o.id} checked={method === o.id} onChange={() => setMethod(o.id)} className="size-4 accent-[var(--color-adire)]" />
-                  <span className="flex-1">
-                    <span className="block font-semibold">{o.label}</span>
-                    <span className="block text-sm text-ink-soft">{o.description(form.state)}. {o.id === 'pickup' ? 'Collect' : 'Arrives'} {deliveryEstimate(o.id, form.state)}.</span>
+                <label key={o.id} className={cn('flex cursor-pointer items-start gap-3 sm:gap-4 rounded-sm border p-3 sm:p-4 transition', method === o.id ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-ink-faint')}>
+                  <input type="radio" name="deliveryMethod" value={o.id} checked={method === o.id} onChange={() => setMethod(o.id)} className="mt-0.5 size-4 accent-[var(--color-adire)] shrink-0" />
+                  <span className="flex-1 min-w-0">
+                    <span className="block font-semibold text-sm sm:text-base">{o.label}</span>
+                    <span className="block text-xs sm:text-sm text-ink-soft mt-0.5">{o.description(form.state)}. {o.id === 'pickup' ? 'Collect' : 'Arrives'} {deliveryEstimate(o.id, form.state)}.</span>
                   </span>
-                  <span className={cn('text-sm font-semibold tabular')}>{formatNaira(fee)}</span>
+                  <span className={cn('text-sm font-semibold tabular shrink-0')}>{formatNaira(fee)}</span>
                 </label>
               );
             })}
           </div>
-          <div className="mt-4">
+          <div className="mt-3 sm:mt-4">
             <label className="label" htmlFor="co-note">Delivery instructions (optional)</label>
-            <textarea id="co-note" name="note" value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} className="field" placeholder="Gate code, best time to call, etc." />
+            <textarea id="co-note" name="note" value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} className="field text-sm" placeholder="Gate code, best time to call, etc." />
           </div>
         </section>
 
@@ -176,38 +180,38 @@ export function CheckoutForm({
         </section>
       </div>
 
-      <aside className="h-fit rounded-xs bg-mist p-6 lg:sticky lg:top-32" aria-label="Order summary">
-        <h2 className="text-lg font-bold">Order summary</h2>
-        <ul className="mt-4 max-h-72 space-y-4 overflow-y-auto pr-1">
+      <aside className="h-fit rounded-xs bg-mist p-4 sm:p-6 lg:sticky lg:top-32" aria-label="Order summary">
+        <h2 className="text-base sm:text-lg font-bold">Order summary</h2>
+        <ul className="mt-3 sm:mt-4 max-h-72 space-y-3 sm:space-y-4 overflow-y-auto pr-1">
           {cart.items.map((l) => (
-            <li key={l.id} className="flex gap-3">
-              <span className="relative aspect-[4/5] w-14 shrink-0 overflow-hidden rounded-xs bg-paper">
+            <li key={l.id} className="flex gap-2.5 sm:gap-3">
+              <span className="relative aspect-[4/5] w-12 sm:w-14 shrink-0 overflow-hidden rounded-xs bg-paper">
                 {l.image && <Image src={l.image} alt="" fill sizes="56px" className="object-cover" />}
                 <span className="absolute -top-0 -right-0 grid size-5 place-items-center rounded-bl-xs bg-ink text-2xs font-bold text-paper">{l.quantity}</span>
               </span>
-              <span className="min-w-0 flex-1 text-sm">
+              <span className="min-w-0 flex-1 text-xs sm:text-sm">
                 <span className="line-clamp-1 font-medium">{l.name}</span>
-                <span className="text-xs text-ink-soft">{l.color} / {l.size}</span>
+                <span className="text-2xs sm:text-xs text-ink-soft">{l.color} / {l.size}</span>
               </span>
-              <span className="text-sm font-semibold tabular">{formatNaira(l.unitPrice * l.quantity)}</span>
+              <span className="text-xs sm:text-sm font-semibold tabular">{formatNaira(l.unitPrice * l.quantity)}</span>
             </li>
           ))}
         </ul>
-        <div className="mt-5"><CouponField /></div>
-        <dl className="mt-2 space-y-2.5 border-t border-line pt-4 text-sm tabular">
+        <div className="mt-4 sm:mt-5"><CouponField /></div>
+        <dl className="mt-2 space-y-2 sm:space-y-2.5 border-t border-line pt-3 sm:pt-4 text-xs sm:text-sm tabular">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatNaira(totals.subtotal)}</dd></div>
           {totals.discount > 0 && <div className="flex justify-between text-ok"><dt>Discount</dt><dd>−{formatNaira(totals.discount)}</dd></div>}
           <div className="flex justify-between"><dt>Delivery</dt><dd>{formatNaira(totals.shipping)}</dd></div>
-          <div className="flex justify-between border-t border-line pt-3 text-lg font-bold"><dt>Total</dt><dd>{formatNaira(totals.total)}</dd></div>
+          <div className="flex justify-between border-t border-line pt-2.5 sm:pt-3 text-base sm:text-lg font-bold"><dt>Total</dt><dd>{formatNaira(totals.total)}</dd></div>
         </dl>
         {state?.error && (
-          <p className="mt-4 rounded-xs bg-sale/10 p-3 text-sm font-medium text-sale" role="alert">{state.error}</p>
+          <p className="mt-3 sm:mt-4 rounded-xs bg-sale/10 p-2.5 sm:p-3 text-xs sm:text-sm font-medium text-sale" role="alert">{state.error}</p>
         )}
-        <Button type="submit" size="lg" className="mt-5 w-full" loading={pending}>
+        <Button type="submit" size="lg" className="mt-4 sm:mt-5 w-full" loading={pending}>
           {payment === 'flutterwave' ? `Pay ${formatNaira(totals.total)}` : 'Place order'}
         </Button>
-        <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-ink-soft">
-          <Lock className="size-3.5" /> By placing your order you agree to our <Link href="/terms" className="underline">terms of sale</Link>.
+        <p className="mt-2.5 sm:mt-3 flex items-center justify-center gap-1.5 text-2xs sm:text-xs text-ink-soft text-center">
+          <Lock className="size-3 sm:size-3.5 shrink-0" /> By placing your order you agree to our <Link href="/terms" className="underline">terms of sale</Link>.
         </p>
       </aside>
     </form>
@@ -230,12 +234,12 @@ function PayOption({
   body: string;
 }) {
   return (
-    <label className={cn('flex cursor-pointer items-center gap-4 rounded-sm border p-4 transition', checked ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-ink-faint')}>
-      <input type="radio" name="paymentMethod" value={id} checked={checked} onChange={() => onChange(id)} className="size-4 accent-[var(--color-adire)]" />
-      <Icon className="size-5 text-adire" strokeWidth={1.75} aria-hidden />
-      <span className="flex-1">
-        <span className="block font-semibold">{title}</span>
-        <span className="block text-sm text-ink-soft">{body}</span>
+    <label className={cn('flex cursor-pointer items-start gap-3 sm:gap-4 rounded-sm border p-3 sm:p-4 transition', checked ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-ink-faint')}>
+      <input type="radio" name="paymentMethod" value={id} checked={checked} onChange={() => onChange(id)} className="mt-0.5 size-4 accent-[var(--color-adire)] shrink-0" />
+      <Icon className="size-5 text-adire shrink-0" strokeWidth={1.75} aria-hidden />
+      <span className="flex-1 min-w-0">
+        <span className="block font-semibold text-sm sm:text-base">{title}</span>
+        <span className="block text-xs sm:text-sm text-ink-soft mt-0.5">{body}</span>
       </span>
     </label>
   );

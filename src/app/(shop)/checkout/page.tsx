@@ -28,8 +28,8 @@ export default async function CheckoutPage() {
     : [];
 
   return (
-    <div className="container-x pt-8">
-      <h1 className="text-4xl font-extrabold font-wide">Checkout</h1>
+    <div className="container-x pt-6 pb-12">
+      <h1 className="text-3xl sm:text-4xl font-extrabold font-wide">Checkout</h1>
       <CheckoutForm
         user={session ? { name: session.user.name, email: session.user.email, phone: session.user.phone ?? '' } : null}
         addresses={addresses.map((a) => ({ id: a.id, label: a.label, fullName: a.fullName, phone: a.phone, line1: a.line1, line2: a.line2 ?? '', city: a.city, state: a.state }))}

@@ -89,17 +89,18 @@ export function LocationAutofill({ onLocationFound }: Props) {
       size="sm"
       onClick={handleGetLocation}
       disabled={loading}
-      className="w-full sm:w-auto"
+      className="text-xs sm:text-sm whitespace-nowrap px-2.5 sm:px-3"
     >
       {loading ? (
         <>
-          <Loader2 className="size-4 animate-spin" />
-          Getting location...
+          <Loader2 className="size-3.5 sm:size-4 animate-spin" />
+          <span className="hidden xs:inline">Getting...</span>
         </>
       ) : (
         <>
-          <MapPin className="size-4" />
-          Use My Location
+          <MapPin className="size-3.5 sm:size-4" />
+          <span className="hidden xs:inline">Use My Location</span>
+          <span className="xs:hidden">Location</span>
         </>
       )}
     </Button>
