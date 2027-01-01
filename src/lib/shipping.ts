@@ -56,14 +56,17 @@ export const DELIVERY_OPTIONS: {
 export function deliveryFee(method: DeliveryMethod, distanceKm: number = 0): number {
   if (method === 'pickup') return 0;
   
-  // Minimum 1km = ₦700 (rounds up for partial km like 1.2km)
-  const effectiveDistance = Math.max(1, Math.ceil(distanceKm));
+  // Round up distance (1.2km → 2km, 5.5km → 6km)
+  const effectiveDistance = Math.ceil(distanceKm);
   
-  // ₦350 per kilometer, return in kobo
+  // ₦350 per kilometer
   const feeNaira = effectiveDistance * 350;
   
-  // Minimum fee is ₦700 (2km effective minimum)
-  return Math.max(700, feeNaira) * 100; // Convert to kobo
+  // Minimum fee is ₦700 (at least 2km worth, even for 1km)
+  const finalFee = Math.max(700, feeNaira);
+  
+  // Return in kobo
+  return finalFee * 100;
 }
 
 /**
