@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { BarChart2, LayoutDashboard, LogOut, MessageSquareText, Package, Shield, ShoppingCart, TicketPercent, TrendingUp, Users, Truck } from 'lucide-react';
+import { BarChart2, LayoutDashboard, LogOut, MessageSquareText, Package, Shield, ShoppingCart, TicketPercent, TrendingUp, Users, Truck, Store } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/format';
 import { signOutAction } from '@/server/auth-actions';
@@ -46,6 +46,15 @@ export function AdminNav() {
             </li>
           );
         })}
+        <li className="lg:hidden">
+          <Link
+            href="/"
+            title="View store"
+            className="flex items-center justify-center gap-3 rounded-sm px-2 py-2 text-xs font-medium text-white/70 hover:bg-white/5 hover:text-white"
+          >
+            <Store className="size-5 flex-shrink-0" />
+          </Link>
+        </li>
         <li className="lg:mt-4 lg:border-t lg:border-white/10 lg:pt-4">
           <button
             onClick={async (e) => {
