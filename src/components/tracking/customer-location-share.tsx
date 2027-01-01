@@ -144,7 +144,7 @@ export function CustomerLocationShare({ orderId, trackingNumber }: Props) {
         ) : (
           <Button
             type="button"
-            variant="default"
+            variant="primary"
             size="sm"
             onClick={startSharing}
             disabled={loading}

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db';
-import { order } from '@/db/schema';
+import { order, type CustomerLocation, type OrderMetadata } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 
 /**
@@ -9,14 +9,6 @@ import { eq } from 'drizzle-orm';
  * Allows customers to share their live location when tracking their order
  * Location is stored in order.metadata for admin/courier to see
  */
-
-type CustomerLocation = {
-  latitude: number;
-  longitude: number;
-  accuracy: number;
-  timestamp: string;
-  sharingActive: boolean;
-};
 
 export async function POST(req: NextRequest) {
   try {
@@ -60,7 +52,7 @@ export async function POST(req: NextRequest) {
       sharingActive: true,
     };
 
-    const currentMetadata = (orderRecord.metadata as any) || {};
+    const currentMetadata = (orderRecord.metadata as OrderMetadata) || {};
     
     await db
       .update(order)

@@ -97,8 +97,8 @@ export default async function OrderPage(props: PageProps<'/order/[number]'>) {
             })}
           </ol>
 
-          {/* Customer Location Sharing - Only show when order is shipped/out for delivery */}
-          {(o.status === 'shipped' || o.status === 'out_for_delivery' || o.status === 'processing') && (
+          {/* Customer Location Sharing - Show when order is being processed/shipped */}
+          {(o.status === 'shipped' || o.status === 'processing') && (
             <div className="mt-6">
               <CustomerLocationShare orderId={o.id} trackingNumber={o.number} />
             </div>

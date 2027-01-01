@@ -302,6 +302,19 @@ export type ShippingAddress = {
   state: string;
 };
 
+export type CustomerLocation = {
+  latitude: number;
+  longitude: number;
+  accuracy: number;
+  timestamp: string;
+  sharingActive: boolean;
+};
+
+export type OrderMetadata = {
+  customerLocation?: CustomerLocation;
+  [key: string]: any;
+};
+
 export const order = pgTable(
   'order',
   {
@@ -315,6 +328,7 @@ export const order = pgTable(
     paymentReference: text('payment_reference'),
     deliveryMethod: text('delivery_method').notNull(),
     shippingAddress: jsonb('shipping_address').$type<ShippingAddress>().notNull(),
+    metadata: jsonb('metadata').$type<OrderMetadata>(),
     subtotal: integer('subtotal').notNull(),
     discount: integer('discount').notNull().default(0),
     shippingFee: integer('shipping_fee').notNull().default(0),
