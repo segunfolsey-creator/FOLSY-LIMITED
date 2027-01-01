@@ -7,39 +7,79 @@ export const NIGERIAN_STATES = [
   'Sokoto', 'Taraba', 'Yobe', 'Zamfara',
 ] as const;
 
-export type DeliveryMethod = 'standard' | 'express' | 'pickup';
+/**
+ * FOLSY Delivery System:
+ * - Drop-off Point: ₦350/km (customer picks up from agreed location)
+ * - Doorstep Delivery: ₦350/km (full door-to-door service)
+ * - Customer Pickup: FREE (customer collects from store)
+ * 
+ * Pricing:
+ * - Rate: ₦350 per kilometer (one-way)
+ * - Minimum: 1km = ₦700 (accounts for partial kilometers, rounds up)
+ * - Maximum: No limit within Nigeria
+ */
+
+export type DeliveryMethod = 'dropoff' | 'doorstep' | 'pickup';
 
 export const DELIVERY_OPTIONS: {
   id: DeliveryMethod;
   label: string;
-  description: (state: string) => string;
+  description: string;
+  requiresDistance: boolean;
 }[] = [
   {
-    id: 'standard',
-    label: 'Standard delivery',
-    description: (state) => (state === 'Lagos' ? '1–2 working days' : '3–5 working days'),
+    id: 'doorstep',
+    label: 'Doorstep delivery',
+    description: 'Full door-to-door service - ₦350 per kilometer',
+    requiresDistance: true,
   },
   {
-    id: 'express',
-    label: 'Express delivery',
-    description: (state) => (state === 'Lagos' ? 'Next day if ordered by 2 pm' : '1–2 working days'),
+    id: 'dropoff',
+    label: 'Drop-off point',
+    description: 'Pick up from agreed location near you - ₦350 per kilometer',
+    requiresDistance: true,
   },
   {
     id: 'pickup',
-    label: 'Pick up in store',
-    description: () => 'Admiralty Way, Lekki Phase 1, ready in 3 hours',
+    label: 'Customer pickup (Free)',
+    description: 'Collect from our store - Ready same day',
+    requiresDistance: false,
   },
 ];
 
-export function deliveryFee(method: DeliveryMethod, state: string): number {
+/**
+ * Calculate delivery fee based on distance in kilometers
+ * @param method - Delivery method
+ * @param distanceKm - Distance in kilometers (optional, defaults to 0)
+ * @returns Delivery fee in kobo (naira * 100)
+ */
+export function deliveryFee(method: DeliveryMethod, distanceKm: number = 0): number {
   if (method === 'pickup') return 0;
-  const lagos = state === 'Lagos';
-  if (method === 'express') return lagos ? 5000 : 8500;
-  return lagos ? 2500 : 4500;
+  
+  // Minimum 1km = ₦700 (rounds up for partial km like 1.2km)
+  const effectiveDistance = Math.max(1, Math.ceil(distanceKm));
+  
+  // ₦350 per kilometer, return in kobo
+  const feeNaira = effectiveDistance * 350;
+  
+  // Minimum fee is ₦700 (2km effective minimum)
+  return Math.max(700, feeNaira) * 100; // Convert to kobo
 }
 
-/** Estimated delivery window, e.g. "Tue 16 – Thu 18 Dec". */
-export function deliveryEstimate(method: DeliveryMethod, state: string, from = new Date()) {
+/**
+ * Calculate distance fee display text
+ */
+export function deliveryFeeDisplay(method: DeliveryMethod, distanceKm: number = 0): string {
+  if (method === 'pickup') return 'Free';
+  const effectiveDistance = Math.max(1, Math.ceil(distanceKm));
+  const feeNaira = Math.max(700, effectiveDistance * 350);
+  return `₦${feeNaira.toLocaleString()} (${effectiveDistance}km)`;
+}
+
+/** Estimated delivery window */
+export function deliveryEstimate(method: DeliveryMethod, from = new Date()): string {
+  if (method === 'pickup') return 'Ready same day';
+  
   const addWorkingDays = (d: Date, n: number) => {
     const r = new Date(d);
     while (n > 0) {
@@ -48,11 +88,12 @@ export function deliveryEstimate(method: DeliveryMethod, state: string, from = n
     }
     return r;
   };
-  const range: [number, number] =
-    method === 'pickup' ? [0, 0] : method === 'express' ? (state === 'Lagos' ? [1, 1] : [1, 2]) : state === 'Lagos' ? [1, 2] : [3, 5];
+  
+  // Both doorstep and dropoff: 1-2 working days
+  const range: [number, number] = [1, 2];
   const fmt = new Intl.DateTimeFormat('en-NG', { weekday: 'short', day: 'numeric', month: 'short' });
   const a = addWorkingDays(from, range[0]);
   const b = addWorkingDays(from, range[1]);
-  if (method === 'pickup') return 'today';
-  return range[0] === range[1] ? fmt.format(a) : `${fmt.format(a)} – ${fmt.format(b)}`;
+  
+  return `${fmt.format(a)} – ${fmt.format(b)}`;
 }

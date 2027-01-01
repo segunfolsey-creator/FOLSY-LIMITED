@@ -36,7 +36,8 @@ export function CheckoutForm({
     city: saved?.city ?? '',
     state: saved?.state ?? 'Lagos',
   });
-  const [method, setMethod] = useState<DeliveryMethod>('standard');
+  const [method, setMethod] = useState<DeliveryMethod>('doorstep');
+  const [distanceKm, setDistanceKm] = useState<string>(''); // Distance in kilometers
   const [email, setEmail] = useState('');
   const [note, setNote] = useState('');
   const [payment, setPayment] = useState<'flutterwave'>('flutterwave');
@@ -47,11 +48,13 @@ export function CheckoutForm({
     setForm(a ? { fullName: a.fullName, phone: a.phone, line1: a.line1, line2: a.line2, city: a.city, state: a.state } : { fullName: user?.name ?? '', phone: user?.phone ?? '', line1: '', line2: '', city: '', state: 'Lagos' });
   };
 
+  // Parse distance as number, default to 0 for pickup
+  const parsedDistance = method === 'pickup' ? 0 : parseFloat(distanceKm) || 0;
+
   const totals = orderTotals({
     subtotal: cart.subtotal,
     discount: cart.coupon?.discount ?? 0,
-    method,
-    state: form.state,
+    deliveryFee: deliveryFee(method, parsedDistance),
   });
 
   const field = (name: keyof typeof form, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
@@ -150,19 +153,73 @@ export function CheckoutForm({
           <h2 id="co-delivery" className={heading}><span className={step}>3</span> Delivery</h2>
           <div className="space-y-2" role="radiogroup" aria-labelledby="co-delivery">
             {DELIVERY_OPTIONS.map((o) => {
-              const fee = deliveryFee(o.id, form.state);
+              const fee = o.requiresDistance && parsedDistance > 0 ? deliveryFee(o.id, parsedDistance) : 0;
+              const isSelected = method === o.id;
+              
               return (
-                <label key={o.id} className={cn('flex cursor-pointer items-start gap-3 sm:gap-4 rounded-sm border p-3 sm:p-4 transition', method === o.id ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-ink-faint')}>
-                  <input type="radio" name="deliveryMethod" value={o.id} checked={method === o.id} onChange={() => setMethod(o.id)} className="mt-0.5 size-4 accent-[var(--color-adire)] shrink-0" />
+                <label key={o.id} className={cn('flex cursor-pointer items-start gap-3 sm:gap-4 rounded-sm border p-3 sm:p-4 transition', isSelected ? 'border-ink ring-1 ring-ink' : 'border-line hover:border-ink-faint')}>
+                  <input 
+                    type="radio" 
+                    name="deliveryMethod" 
+                    value={o.id} 
+                    checked={isSelected} 
+                    onChange={() => {
+                      setMethod(o.id);
+                      if (o.id === 'pickup') setDistanceKm(''); // Clear distance for pickup
+                    }} 
+                    className="mt-0.5 size-4 accent-[var(--color-adire)] shrink-0" 
+                  />
                   <span className="flex-1 min-w-0">
                     <span className="block font-semibold text-sm sm:text-base">{o.label}</span>
-                    <span className="block text-xs sm:text-sm text-ink-soft mt-0.5">{o.description(form.state)}. {o.id === 'pickup' ? 'Collect' : 'Arrives'} {deliveryEstimate(o.id, form.state)}.</span>
+                    <span className="block text-xs sm:text-sm text-ink-soft mt-0.5">
+                      {o.description}. {o.id === 'pickup' ? 'Collect' : 'Arrives'} {deliveryEstimate(o.id)}.
+                    </span>
                   </span>
-                  <span className={cn('text-sm font-semibold tabular shrink-0')}>{formatNaira(fee)}</span>
+                  <span className={cn('text-sm font-semibold tabular shrink-0')}>
+                    {o.id === 'pickup' ? 'Free' : parsedDistance > 0 ? formatNaira(fee) : '—'}
+                  </span>
                 </label>
               );
             })}
           </div>
+
+          {/* Distance Input - Show for doorstep and dropoff only */}
+          {(method === 'doorstep' || method === 'dropoff') && (
+            <div className="mt-4 rounded-sm border border-adire/20 bg-adire/5 p-4">
+              <label className="label" htmlFor="co-distance">
+                Distance from store (km) *
+              </label>
+              <input
+                id="co-distance"
+                name="deliveryDistance"
+                type="number"
+                min="0"
+                step="0.1"
+                value={distanceKm}
+                onChange={(e) => setDistanceKm(e.target.value)}
+                className="field"
+                placeholder="e.g., 5.5"
+                required
+                aria-invalid={Boolean(err.deliveryDistance)}
+                aria-describedby="co-distance-help"
+              />
+              <p id="co-distance-help" className="mt-1.5 text-2xs sm:text-xs text-ink-soft">
+                💡 Enter the distance in kilometers. Minimum 1km = ₦700 (₦350/km, rounded up).
+                {parsedDistance > 0 && (
+                  <span className="block mt-1 font-semibold text-adire">
+                    Delivery fee: {formatNaira(deliveryFee(method, parsedDistance))} for {Math.max(1, Math.ceil(parsedDistance))}km
+                  </span>
+                )}
+              </p>
+              {err.deliveryDistance && <p className="mt-1 text-sm text-sale">{err.deliveryDistance}</p>}
+              {method === 'dropoff' && (
+                <p className="mt-2 text-2xs sm:text-xs text-ink-soft bg-paper border border-line rounded-sm p-2">
+                  📍 <strong>Drop-off point delivery:</strong> Contact us via WhatsApp (+234 803 968 4563) to agree on a convenient pick-up location near you.
+                </p>
+              )}
+            </div>
+          )}
+
           <div className="mt-3 sm:mt-4">
             <label className="label" htmlFor="co-note">Delivery instructions (optional)</label>
             <textarea id="co-note" name="note" value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} className="field text-sm" placeholder="Gate code, best time to call, etc." />

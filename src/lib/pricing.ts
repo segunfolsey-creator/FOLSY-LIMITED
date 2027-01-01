@@ -1,15 +1,12 @@
-import { deliveryFee, type DeliveryMethod } from './shipping';
-
 /** Pure order-total calculation, used for display on the client and authoritatively on the server. */
 export function orderTotals(input: {
   subtotal: number;
   discount: number;
-  method: DeliveryMethod;
-  state: string;
+  deliveryFee: number; // Now pass the calculated fee directly
 }) {
   const discount = Math.min(input.discount, input.subtotal);
   const afterDiscount = input.subtotal - discount;
-  const shipping = deliveryFee(input.method, input.state);
+  const shipping = input.deliveryFee;
   return { subtotal: input.subtotal, discount, shipping, total: afterDiscount + shipping };
 }
 

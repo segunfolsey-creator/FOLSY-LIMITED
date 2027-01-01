@@ -192,10 +192,10 @@ export function PurchasePanel({
                   <option key={s}>{s}</option>
                 ))}
               </select>
-              : <b>{deliveryEstimate('standard', state)}</b>
+              : <b>{deliveryEstimate('doorstep')}</b>
             </p>
             <p className="mt-1 text-ink-soft">
-              Payment required before delivery.
+              Payment required before delivery. Delivery fee calculated at checkout based on distance.
             </p>
           </div>
         </div>

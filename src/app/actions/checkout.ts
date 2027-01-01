@@ -14,7 +14,7 @@ import { createPaymentLink, refundTransaction } from '@/lib/flutterwave';
 import { orderTotals } from '@/lib/pricing';
 import { sendSecurityAlert } from '@/lib/security-alerts';
 import { getSession } from '@/lib/session';
-import { NIGERIAN_STATES } from '@/lib/shipping';
+import { deliveryFee, NIGERIAN_STATES } from '@/lib/shipping';
 import { buildCartView, getCartId } from '@/server/cart';
 import { cancelOrder, sendConfirmation } from '@/server/orders';
 import { captureEvent } from '@/lib/posthog';
@@ -34,7 +34,8 @@ const schema = z
     line2: z.string().trim().max(160).optional(),
     city: z.string().trim().min(2, 'Enter a city or area.').max(60),
     state: z.enum(NIGERIAN_STATES, { message: 'Choose a state.' }),
-    deliveryMethod: z.enum(['standard', 'express', 'pickup']),
+    deliveryMethod: z.enum(['doorstep', 'dropoff', 'pickup']),
+    deliveryDistance: z.string().optional(),
     paymentMethod: z.enum(['pay_on_delivery', 'flutterwave']),
     note: z.string().trim().max(500).optional(),
     saveAddress: z.boolean(),
@@ -83,8 +84,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   const totals = orderTotals({
     subtotal: view.subtotal,
     discount: view.coupon?.discount ?? 0,
-    method: d.deliveryMethod,
-    state: d.state,
+    deliveryFee: deliveryFee(d.deliveryMethod, parseFloat(d.deliveryDistance || '0')),
   });
 
   const shippingAddress = { fullName: d.fullName, phone: d.phone, line1: d.line1, line2: d.line2 ?? null, city: d.city, state: d.state };
