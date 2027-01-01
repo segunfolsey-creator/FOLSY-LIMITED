@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { BarChart2, LayoutDashboard, LogOut, MessageSquareText, Package, Shield, ShoppingCart, TicketPercent, TrendingUp, Users, Truck, Store } from 'lucide-react';
+import { BarChart2, LayoutDashboard, LogOut, MessageSquareText, Package, Shield, ShoppingCart, TicketPercent, TrendingUp, Users, Truck, Store, PackageCheck } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
 import { cn } from '@/lib/format';
 import { signOutAction } from '@/server/auth-actions';
@@ -11,6 +11,7 @@ import { signOutAction } from '@/server/auth-actions';
 const items = [
   ['/admin', 'Overview', LayoutDashboard],
   ['/admin/orders', 'Orders', ShoppingCart],
+  ['/admin/deliveries', 'Deliveries', PackageCheck],
   ['/admin/products', 'Products', Package],
   ['/admin/sourcing', 'Sourcing', Truck],
   ['/admin/customers', 'Customers', Users],
