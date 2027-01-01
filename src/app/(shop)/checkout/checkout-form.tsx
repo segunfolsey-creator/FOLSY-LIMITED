@@ -6,6 +6,7 @@ import { useActionState, useState } from 'react';
 import { CreditCard, HandCoins, Lock } from 'lucide-react';
 import { placeOrder, type CheckoutState } from '@/app/actions/checkout';
 import { CouponField } from '@/components/cart/coupon-field';
+import { LocationAutofill } from '@/components/checkout/location-autofill';
 import { useShop } from '@/components/shop-provider';
 import { Button } from '@/components/ui/button';
 import { cn, formatNaira } from '@/lib/format';
@@ -98,7 +99,15 @@ export function CheckoutForm({
         </section>
 
         <section className={section} aria-labelledby="co-address">
-          <h2 id="co-address" className={heading}><span className={step}>2</span> Delivery address</h2>
+          <div className="flex items-center justify-between mb-5">
+            <h2 id="co-address" className={heading}><span className={step}>2</span> Delivery address</h2>
+            <LocationAutofill 
+              onLocationFound={(data) => {
+                setForm((f) => ({ ...f, ...data }));
+                setSelectedId('new');
+              }} 
+            />
+          </div>
           {addresses.length > 0 && (
             <div className="mb-5 grid gap-2 sm:grid-cols-2">
               {addresses.map((a) => (
