@@ -38,6 +38,7 @@ export default async function EditProduct(props: PageProps<'/admin/products/[id]
           images: p.images,
           tags: p.tags,
           status: p.status,
+          condition: p.condition,
           featured: p.featured,
           variants: variants.map((v) => ({ id: v.id, sku: v.sku, size: v.size, color: v.color, colorHex: v.colorHex, stock: v.stock })),
         }}
