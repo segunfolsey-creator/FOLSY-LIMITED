@@ -60,6 +60,7 @@ const productSchema = z
     images: z.array(z.object({ url: z.url('Use a full image URL'), alt: z.string().trim().max(200).transform(stripHtml) })).min(1, 'Add at least one image').max(12),
     tags: z.array(z.string().trim().toLowerCase().min(1).max(30).transform(stripHtml)).max(20),
     status: z.enum(productStatus.enumValues),
+    condition: z.enum(['new', 'uk_used'] as const),
     featured: z.boolean(),
     variants: z.array(variantSchema).min(1, 'Add at least one size or colour'),
   })

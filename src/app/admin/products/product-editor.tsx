@@ -25,6 +25,7 @@ const EMPTY: Draft = {
   images: [],
   tags: [],
   status: 'draft',
+  condition: 'new',
   featured: false,
   variants: [{ sku: '', size: 'M', color: 'Black', colorHex: '#111111', stock: 0 }],
 };
@@ -213,6 +214,11 @@ export function ProductEditor({ categories, upload, initial }: { categories: { i
               <option value="active">Active, visible in store</option>
               <option value="draft">Draft, hidden</option>
               <option value="archived">Archived</option>
+            </select>
+            <label className="label mt-4" htmlFor="pe-condition">Condition</label>
+            <select id="pe-condition" className="field" value={d.condition} onChange={(e) => set('condition', e.target.value as 'new' | 'uk_used')}>
+              <option value="new">New</option>
+              <option value="uk_used">UK Used</option>
             </select>
             <label className="mt-4 flex items-center gap-2.5 text-sm">
               <input type="checkbox" checked={d.featured} onChange={(e) => set('featured', e.target.checked)} className="size-4 accent-[var(--color-adire)]" /> Feature on the home page

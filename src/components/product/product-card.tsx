@@ -50,6 +50,7 @@ export function ProductCard({
         <div className="pointer-events-none absolute top-2 left-2 flex flex-col items-start gap-1">
           {isNew && <span className="rounded-xs bg-paper px-1.5 py-0.5 text-2xs font-bold text-ink">New in</span>}
           {!p.inStock && <span className="rounded-xs bg-ink px-1.5 py-0.5 text-2xs font-bold text-paper">Sold out</span>}
+          {p.condition === 'uk_used' && <span className="rounded-xs bg-danfo px-1.5 py-0.5 text-2xs font-bold text-paper">UK Used</span>}
         </div>
 
         <button

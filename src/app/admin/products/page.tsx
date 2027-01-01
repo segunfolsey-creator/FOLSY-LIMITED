@@ -25,6 +25,7 @@ export default async function AdminProducts(props: PageProps<'/admin/products'>)
       price: product.price,
       compareAtPrice: product.compareAtPrice,
       status: product.status,
+      condition: product.condition,
       images: product.images,
       category: category.name,
       sold: product.soldCount,
@@ -66,7 +67,12 @@ export default async function AdminProducts(props: PageProps<'/admin/products'>)
                 <td className={td}>
                   <Link href={`/admin/products/${p.id}`} className="flex items-center gap-3">
                     <span className="relative aspect-[4/5] w-10 shrink-0 overflow-hidden rounded-xs bg-mist">{p.images[0] && <Image src={p.images[0].url} alt="" fill sizes="40px" className="object-cover" />}</span>
-                    <span><span className="font-semibold hover:underline">{p.name}</span><br /><span className="text-xs text-ink-soft">{p.brand}</span></span>
+                    <span>
+                      <span className="font-semibold hover:underline">{p.name}</span>
+                      {p.condition === 'uk_used' && <span className="ml-2 rounded-full bg-danfo/25 px-2 py-0.5 text-2xs font-semibold text-night">UK Used</span>}
+                      <br />
+                      <span className="text-xs text-ink-soft">{p.brand}</span>
+                    </span>
                   </Link>
                 </td>
                 <td className={td}>{p.category}</td>

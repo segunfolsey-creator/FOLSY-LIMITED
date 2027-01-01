@@ -133,6 +133,7 @@ export const ipAttempt = pgTable(
 /* ───────────────────────────── Catalog ───────────────────────────── */
 
 export const productStatus = pgEnum('product_status', ['draft', 'active', 'archived']);
+export const productCondition = pgEnum('product_condition', ['new', 'uk_used']);
 
 export const category = pgTable('category', {
   id: id(),
@@ -167,6 +168,7 @@ export const product = pgTable(
     images: jsonb('images').$type<ProductImage[]>().notNull().default([]),
     tags: text('tags').array().notNull().default(sql`'{}'::text[]`),
     status: productStatus('status').notNull().default('active'),
+    condition: productCondition('condition').notNull().default('new'),
     featured: boolean('featured').notNull().default(false),
     ratingAvg: real('rating_avg').notNull().default(0),
     ratingCount: integer('rating_count').notNull().default(0),

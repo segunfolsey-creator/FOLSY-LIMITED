@@ -23,6 +23,7 @@ export type ProductCardData = {
   /** Added in the last 12 days. */
   isNew: boolean;
   categorySlug: string;
+  condition: 'new' | 'uk_used';
 };
 
 const live = and(eq(product.status, 'active'));
@@ -51,6 +52,7 @@ const cardFields = {
   createdAt: product.createdAt,
   isNew: sql<boolean>`(${product.createdAt} > now() - interval '12 days')`,
   categorySlug: category.slug,
+  condition: product.condition,
 };
 
 function cards() {

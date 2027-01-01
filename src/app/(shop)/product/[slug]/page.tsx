@@ -106,9 +106,16 @@ export default async function ProductPage(props: PageProps<'/product/[slug]'>) {
 
         <div className="space-y-5">
           {p.brand && (
-            <span className="text-sm font-semibold uppercase tracking-widest text-ink-soft">
-              Simon
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-semibold uppercase tracking-widest text-ink-soft">
+                Simon
+              </span>
+              {p.condition === 'uk_used' && (
+                <span className="rounded-full bg-danfo/25 px-2.5 py-1 text-xs font-semibold text-night">
+                  UK Used
+                </span>
+              )}
+            </div>
           )}
           <h1 className="text-3xl font-extrabold font-wide leading-tight">{p.name}</h1>
 
