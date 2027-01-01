@@ -51,7 +51,7 @@ export const DELIVERY_OPTIONS: {
  * Calculate delivery fee based on distance in kilometers
  * @param method - Delivery method
  * @param distanceKm - Distance in kilometers (optional, defaults to 0)
- * @returns Delivery fee in kobo (naira * 100)
+ * @returns Delivery fee in naira (whole number)
  */
 export function deliveryFee(method: DeliveryMethod, distanceKm: number = 0): number {
   if (method === 'pickup') return 0;
@@ -63,10 +63,7 @@ export function deliveryFee(method: DeliveryMethod, distanceKm: number = 0): num
   const feeNaira = effectiveDistance * 350;
   
   // Minimum fee is ₦700 (at least 2km worth, even for 1km)
-  const finalFee = Math.max(700, feeNaira);
-  
-  // Return in kobo
-  return finalFee * 100;
+  return Math.max(700, feeNaira);
 }
 
 /**
